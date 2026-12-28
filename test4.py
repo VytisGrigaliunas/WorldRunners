@@ -26,7 +26,9 @@ with sync_playwright() as p:
             elif u.split('?')[0]==host:r.fulfill(path=f+'index.html',content_type='text/html')
             elif u.startswith(host) and 'sw.js' not in u:r.fulfill(path='site/'+u[len(host):])
             else:r.abort()
-        g.route('**/*',rt);g.on('pageerror',lambda e:print('ERR',e));g.goto(host+q);g.wait_for_timeout(700);return g
+        g.route('**/*',rt);g.on('pageerror',lambda e:print('ERR',e));g.goto(host+q);g.wait_for_timeout(700)
+        if not q:g.click('[role=tab][data-tab=trails]')
+        return g
     G=lambda g:g.inner_text('#grp').replace('\n',' / ')
     a=mk();a.click('[data-open=cliff]');print('A empty:',G(a))
     a.click('[data-g=plan]');a.fill('#pt','09:00');a.click('[data-g=pace][data-k=steady]');print('time kept',a.input_value('#pt'))

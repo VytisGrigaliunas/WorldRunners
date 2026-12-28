@@ -26,23 +26,24 @@ with sync_playwright() as p:
             r.abort()
         g.route('**/*',rt);g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:9/');g.wait_for_timeout(400);return g
     def run(tid,pts):
-        g=mk();g.click(f'[data-open={tid}]');g.click('[data-start]');feed(g,pts);return g
+        g=mk();g.click('[data-tab=trails]');g.click(f'[data-open={tid}]');g.click('[data-start]');feed(g,pts);return g
+    g=mk();g.screenshot(path='sim/50.png');g.click('[data-make]');g.wait_for_selector('[data-other]');g.wait_for_timeout(200);g.screenshot(path='sim/51.png');print(g.inner_text('.facts').replace('\n',' '));g.click('[data-tab]') if 0 else None;g.click('[data-back]');print('tab',g.inner_text('[aria-selected=true]'));g.click('[role=tab][data-tab=trails]');g.wait_for_timeout(200);g.screenshot(path='sim/52.png');print('overflow',g.evaluate('document.querySelector("#side").scrollWidth-document.querySelector("#side").clientWidth'))
     for tid,P in TR.items():
         n=len(P);rep(run(tid,steps(P)),tid+' from start');rep(run(tid,steps(turn(P,n//3))),tid+' from 1/3');rep(run(tid,steps(turn(P,n//2)[::-1])),tid+' from middle, reversed')
-    g=mk();g.screenshot(path='sim/31.png');g.click('[data-open=cliff]');g.screenshot(path='sim/32.png');g.click('[data-start]')
+    g=mk();g.click('[data-tab=trails]');g.click('[data-open=cliff]');g.screenshot(path='sim/32.png');g.click('[data-start]')
     rep(run('loop',steps(Q['fwd'])),'hostel, loop, hostel');g=run('loop',steps(Q['rev']));rep(g,'hostel, loop reversed, hostel');print(g.evaluate('spoken')[:3])
     w=steps(TR['cliff']);k=len(w)//3;rep(run('cliff',w[:k]+w[:k][::-1]),'turn back after a third')
     g=run('cliff',w[:k]);g.click('[data-home]');g.wait_for_timeout(200);print('HOME',st(g),g.evaluate('spoken')[-1])
     g.reload();g.wait_for_timeout(400);g.click('[data-cont]');g.wait_for_timeout(200);print('after reload',g.inner_text('#nx'),g.inner_text('#nd'))
     # loop maker
-    g=mk();g.click('[data-explore]');g.fill('#want','8');g.screenshot(path='sim/34.png');g.click('[data-make]');g.wait_for_timeout(1500);print('MADE',g.inner_text('#view')[:420].replace('\n',' / '));g.screenshot(path='sim/35.png')
+    g=mk();g.fill('#want','8');g.screenshot(path='sim/34.png');g.click('[data-make]');g.wait_for_selector('[data-other]');print('MADE',g.inner_text('#view')[:420].replace('\n',' / '));g.screenshot(path='sim/35.png')
     for i in range(3):g.click('[data-other]');g.wait_for_timeout(100);print('  ',g.inner_text('.hero').replace('\n',' '),g.inner_text('.facts').replace('\n',' '));g.screenshot(path=f'sim/4{i}.png')
     P=g.evaluate("null");g.click('[data-keep]');mine=g.evaluate("JSON.parse(localStorage['trote-mine'])[0].path");g.click('[data-start]');w=steps(mine);s=feed(g,w[:len(w)//2]);g.screenshot(path='sim/36.png');feed(g,w[len(w)//2:],s);rep(g,'made loop');print(g.evaluate('spoken')[-3:]);g.click('[data-pause]');g.click('[data-finish]');g.wait_for_timeout(200);print(g.inner_text('.facts').replace('\n',' '))
     g.click('[data-back]');g.click('[data-tab=trails]');g.click('[data-max=mine]');print('saved:',g.inner_text('.bib').replace('\n',' '))
     # out of area, distance limits
-    g=mk();g.evaluate("void(navigator.geolocation.getCurrentPosition=a=>a({coords:{latitude:-12.05,longitude:-77.03,accuracy:8}}))");g.click('[data-explore]');g.click('[data-make]');g.wait_for_timeout(500);print('outside:',g.inner_text('.perr'));g.select_option('#from','puente');g.click('[data-make]');g.wait_for_timeout(1500);print(g.inner_text('.hero'))
+    g=mk();g.evaluate("void(navigator.geolocation.getCurrentPosition=a=>a({coords:{latitude:-12.05,longitude:-77.03,accuracy:8}}))");g.click('[data-make]');g.wait_for_timeout(500);print('outside:',g.inner_text('.perr'));g.select_option('#from','puente');g.click('[data-make]');g.wait_for_selector('[data-other]');print(g.inner_text('.hero'))
     # free run then home
-    g=mk();g.click('[data-explore]');g.click('[data-free]');s=feed(g,steps(TR['loop'])[:500]);g.click('[data-home]');g.wait_for_timeout(100);print('free home',st(g));
+    g=mk();g.click('[data-free]');s=feed(g,steps(TR['loop'])[:500]);g.click('[data-home]');g.wait_for_timeout(100);print('free home',st(g));
     # demos
-    g=mk(1200,True);g.click('[data-open=coast]');g.wait_for_timeout(300);g.screenshot(path='sim/37.png');g.click('[data-preview]');g.wait_for_timeout(3000);print('demo',st(g))
+    g=mk(1200,True);g.click('[data-tab=trails]');g.click('[data-open=coast]');g.wait_for_timeout(300);g.screenshot(path='sim/37.png');g.click('[data-preview]');g.wait_for_timeout(3000);print('demo',st(g))
     br.close()

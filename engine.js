@@ -34,7 +34,7 @@ function locate(t,p,last){const scan=(lo,hi)=>{let best=[1e9,0,p];const k=Math.c
  const n=scan(last-60,last+250);return n[0]<=45?n:scan(0,1e9)}
 const nameAt=(t,m)=>{let n='';for(const x of t.nm||[])if(x[0]<=m)n=x[1];return n[0]=='#'?'':n};
 // Builds the list of instructions: turns, crossings and stairs, in order.
-function cues(t){const raw=[],end=t.cum.at(-1);for(let i=1;i<t.path.length-1;i++){const m=t.cum[i];if(m<25||m>end-25)continue;const p=pointAt(t,m);let d=bearing(p,pointAt(t,m+22))-bearing(pointAt(t,m-22),p);d=((d+540)%360)-180;const n=nameAt(t,m+15);if(Math.abs(d)>(n?48:62))raw.push({m,d,n})}
+function cues(t){const raw=[],end=t.cum.at(-1);for(let i=1;i<t.path.length-1;i++){const m=t.cum[i];if(m<25||m>end-25||t.bd?.some(x=>Math.abs(x-m)<1.5))continue;const p=pointAt(t,m);let d=bearing(p,pointAt(t,m+22))-bearing(pointAt(t,m-22),p);d=((d+540)%360)-180;const n=nameAt(t,m+15);if(Math.abs(d)>(n?48:62))raw.push({m,d,n})}
  const turns=[];for(const r of raw){const l=turns.at(-1);if(l&&r.m-l.m<32){if(Math.abs(r.d)>Math.abs(l.d))turns[turns.length-1]=r}else turns.push(r)}
  const out=turns.map(r=>{const back=Math.abs(r.d)>150,side=r.d<0?'left':'right';return{m:r.m,k:back?'back':side,text:back?'Turn around':`Turn ${side}`+(r.n&&r.n!=nameAt(t,r.m-20)?' onto '+r.n:'')}});
  for(const e of t.ev||[])out.push({m:e[0],k:e[1]=='L'?'light':'cross',text:(e[1]=='L'?'Traffic lights':e[1]=='X'?'Crossing':'Watch for cars, crossing')+(e[3]?(e[1]=='U'?' ':' at ')+e[3]:' ahead')});

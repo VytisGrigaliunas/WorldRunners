@@ -19,6 +19,7 @@ Live app: https://worldrunners.netlify.app
 - `version-1` Strava companion with audio stories.
 - `version-2` group runs.
 - `version-3` every trail is a loop from wherever you start, and loops by distance.
+- `version-4` making a loop is the first screen; loops with fewer turns and crossings. `node quality.js` measures them.
 
 Streets for loops: OpenStreetMap through github.com/rodrigolopezu/road-network-extraction-lima-osmnx.
 
