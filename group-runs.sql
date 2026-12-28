@@ -1,4 +1,4 @@
--- Trote group runs. Paste all of this into Supabase: SQL Editor, New query, Run.
+-- WorldRunners group runs. Paste all of this into Supabase: SQL Editor, New query, Run.
 -- One row = one person going to one run. No names, emails or profiles are stored.
 create table if not exists public.going(
   member uuid not null,                       -- random code made on the phone, never sent to other people
