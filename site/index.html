@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trote Lima</title>
-<meta name="claude:search" content="A sightseeing trail app for Lima, Peru. Pick a ready-made running trail, then follow it while the app tells you where to turn, warns of traffic lights and tells the story of each monument aloud. Works alongside Strava. Similar to an audio city tour made for runners. Race-bib style trail cards beside a full map.">
+<meta name="claude:search" content="A sightseeing trail app for Lima, Peru. Pick a ready-made running trail, then follow it while the app tells you where to turn, warns of traffic lights and tells the story of each monument aloud. Schedule a trail and join others, showing only how many are going. Works alongside Strava. Similar to an audio city tour made for runners. Race-bib style trail cards beside a full map.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -63,7 +63,7 @@ ol.stops{list-style:none;margin:8px 0 0;padding:0}
 .me{border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff}
 .leaflet-container{font:13px Barlow,sans-serif}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}
 .lab{background:none;border:0;box-shadow:none;color:var(--soft);font:600 15px "Barlow Condensed",sans-serif;text-align:center;white-space:nowrap}.lab.sea{color:light-dark(#17616c,#8fc7cf)}
-.go,.alt{white-space:nowrap}.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:14px 0 4px}.tabs button{min-height:48px;border:0;background:none;font-weight:600;color:var(--soft);border-bottom:4px solid transparent}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--go)}
+.go,.alt{white-space:nowrap}.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin:14px 0 4px}.tabs button{min-height:48px;border:0;background:none;font-weight:600;color:var(--soft);border-bottom:4px solid transparent}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--go)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:4px 0 10px}.nums b{display:block;font:700 clamp(38px,11vw,50px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.nums.sm b{font-size:26px}.nums span{font-size:14px;color:var(--soft)}
 #turn{position:absolute;z-index:900;left:10px;right:64px;top:10px;background:var(--ink);color:var(--bg);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
 #turn[hidden]{display:none}#turn svg{width:44px;height:44px}#turn b{font:700 26px/1 "Barlow Condensed",sans-serif;display:block}#turn span{font-weight:500;line-height:1.25;display:block;margin-top:3px}
@@ -79,6 +79,8 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{min-height:48px;d
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;flex-wrap:wrap}.set p{font-size:14px;color:var(--soft)}
 input[type=text]{font:inherit;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);margin:6px 0 10px}
 .light{background:none;border:0}.light i{display:block;width:12px;height:12px;border-radius:50%;background:#e23b2e;border:2px solid #fff;box-shadow:0 0 0 1px #0f2a30}
+.tog{margin:22px 0;padding-top:16px;border-top:1px solid var(--line)}.tog h2{font-size:24px;margin-bottom:6px}.grun{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:10px}.grun.mine{border-left:5px solid var(--go);padding-left:12px}.gtop{display:flex;justify-content:space-between;align-items:center;gap:12px}.gtop .big{font-size:24px}.gtop p{color:var(--soft);font-size:15px}.gname{display:block;border:0;background:none;padding:0;min-height:44px;text-align:left;font-weight:600;color:var(--go)}.gnext:empty{display:none}.bib .gnext{color:var(--go);font-weight:600}.lnk{display:inline-flex;align-items:center;text-decoration:none}
+.plan{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:6px;display:grid;gap:12px}.plan h3{font-size:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{font-weight:600;font-size:15px}.two input{font:inherit;font-weight:400;width:100%;min-height:48px;padding:0 10px;margin-top:4px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}.perr{color:var(--go);font-weight:600}.perr:empty{display:none}button:disabled{opacity:.6}
 .arrow svg{display:block;overflow:visible}.leaflet-basemap-pane{pointer-events:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 </style>
@@ -87,6 +89,7 @@ input[type=text]{font:inherit;width:100%;min-height:48px;padding:0 12px;border:1
 </div>
 <div id="pocket" hidden><div><b id="pk"></b><p id="pk2"></p></div><button id="unlock">Hold to unlock</button></div>
 <script src="leaflet.js"></script>
+<script src="config.js"></script>
 <script>
 {
 // ---------- MAP DATA (from OpenStreetMap, compressed) ----------
@@ -179,6 +182,69 @@ function cues(t){const raw=[],end=t.cum.at(-1);for(let i=1;i<t.path.length-1;i++
  for(const e of t.ev||[])out.push({m:e[0],k:e[1]=='L'?'light':'cross',text:(e[1]=='L'?'Traffic lights':e[1]=='X'?'Crossing':'Watch for cars, crossing')+(e[3]?(e[1]=='U'?' ':' at ')+e[3]:' ahead')});
  for(const n of t.nm||[])if(n[1]=='#steps'&&n[0]>20)out.push({m:n[0],k:'steps',text:'Steps ahead'});
  return out.sort((a,b)=>a.m-b.m)}
+// ---------- GROUP RUNS: schedule a trail, see how many are going, join. No names or profiles. ----------
+const CITY={tz:'America/Lima',off:'-05:00',name:'Lima'};
+const PACE={any:'any pace',easy:'easy, 6:30 /km or slower',steady:'steady, 5:30 to 6:30 /km',fast:'fast, under 5:30 /km'};
+const G={list:[],state:'load',err:'',busy:'',mode:'',svc:null,ask:''};
+const onDay=(at,o)=>new Date(at).toLocaleDateString('en-GB',{timeZone:CITY.tz,weekday:'short',day:'numeric',month:'short',...o}).replace(',','');
+const hour=at=>new Date(at).toLocaleTimeString('en-GB',{timeZone:CITY.tz,hour:'2-digit',minute:'2-digit'});
+const isoDay=at=>new Date(at).toLocaleDateString('en-CA',{timeZone:CITY.tz});
+const away=()=>new Date().getTimezoneOffset()!=300;
+const gid=g=>[g.trail,g.at,g.pace].join('|');
+const ungid=s=>{const[trail,at,pace]=String(s).split('|');return{trail,at:+at,pace}};
+const valid=g=>T.some(t=>t.id==g.trail)&&Number.isFinite(g.at)&&g.at>Date.now()-18e5&&Object.hasOwn(PACE,g.pace);
+
+// Where the group runs are kept. Each service has load() and put(run, going).
+// 1. The app's own online database (set in config.js). It only ever hands out head counts.
+function online(c){let id=store.get('me',null);if(!id){id=crypto.randomUUID();store.set('me',id)}
+ const rpc=async(f,b)=>{const r=await fetch(`${c.url.replace(/\/+$/,'')}/rest/v1/rpc/${f}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:c.key,Authorization:'Bearer '+c.key},body:JSON.stringify({p_member:id,...b}),signal:AbortSignal.timeout(12000)});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.code=='P0001'?e.message:'')}return r.status==204?null:r.json()};
+ return{mode:'online',load:async()=>(await rpc('upcoming_runs')).map(r=>({trail:r.trail,at:Date.parse(r.starts_at),pace:r.pace,n:r.going,mine:r.mine})),
+  put:(g,on)=>rpc(on?'join_run':'leave_run',{p_trail:g.trail,p_starts_at:new Date(g.at).toISOString(),p_pace:g.pace})}}
+// 2. Inside Claude: one private list of plans per person, added up into head counts.
+async function inClaude(){const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return null;const id=await user.id();if(!id)return null;const me=db.doc('plans/'+id);let docs=[];
+ const count=()=>{const m=new Map();for(const d of docs)for(const x of new Set(Array.isArray(d.runs)?d.runs.slice(0,20):[])){const g=ungid(x),k=gid(g);const o=m.get(k)??{...g,n:0,mine:false,ex:true};o.n++;if(d.id==id)o.mine=true;if(!d.id.startsWith('example-'))o.ex=false;m.set(k,o)}return[...m.values()]};
+ const read=s=>docs=s.docs.map(d=>({id:d.id,runs:d.data()?.runs}));
+ db.collection('plans').onSnapshot(s=>{read(s);took(count())},()=>{});
+ return{mode:'claude',load:async()=>{read(await db.collection('plans').get());return count()},
+  put:async(g,on)=>{const s=await me.get(),k=gid(g),old=(s.exists?s.data().runs??[]:[]).filter(x=>x!=k&&valid(ungid(x)));await me.set({runs:on?[...old,k]:old})}}}
+// 3. No database yet: plans stay on this phone.
+function onPhone(){return{mode:'phone',load:async()=>store.get('plans',[]).map(x=>({...ungid(x),n:1,mine:true})),
+ put:async(g,on)=>{const k=gid(g),o=store.get('plans',[]).filter(x=>x!=k&&valid(ungid(x)));store.set('plans',on?[...o,k]:o)}}}
+
+const took=l=>{G.list=l.filter(valid).sort((a,b)=>a.at-b.at||b.n-a.n);G.state='ok';paint()};
+async function refresh(){if(!G.svc)return;try{took(await G.svc.load())}catch{if(G.state!='ok')G.state='fail';paint()}}
+async function startGroups(){const c=window.TROTE;try{if(c?.url&&c?.key)G.svc=online(c);else if(window.claude?.use)G.svc=await Promise.race([inClaude(),new Promise(r=>setTimeout(r,15000,null))])}catch{}
+ G.svc??=onPhone();G.mode=G.svc.mode;await refresh();setInterval(()=>{if(!document.hidden&&!st.run&&!G.busy)refresh()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!st.run)refresh()})}
+async function put(g,on){G.busy=gid(g);G.err='';paint();let ok=true;try{await G.svc.put(g,on);await G.svc.load().then(took)}catch(e){ok=false;G.err=e?.message&&G.mode=='online'&&!/fetch|abort|time/i.test(e.message)?e.message:'That did not go through. Check your connection and try again.'}G.busy='';paint();return ok}
+
+const people=g=>g.mine?(g.n==1?'Only you so far':`You and ${g.n-1} other${g.n==2?'':'s'}`):`${g.n} ${g.n==1?'person':'people'} going`;
+const meet=t=>S[t.stops[0]][0];
+const calUrl=(g,t)=>{const z=x=>new Date(x).toISOString().replace(/[-:]|\.\d+/g,'');return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Run: '+t.name)+`&dates=${z(g.at)}/${z(g.at+Math.max(30,mins(t.m)+15)*6e4)}&location=${t.path[0]}&details=`+encodeURIComponent(`${km(t.m)} km. Meet at ${meet(t)}.`)};
+function row(g,named){const t=get(g.trail),k=esc(gid(g)),b=G.busy==gid(g);return `<div class="grun${g.mine?' mine':''}"><div class="gtop"><div><b class="big">${onDay(g.at)}, ${hour(g.at)}</b>${named?`<button class="gname" data-open="${t.id}">${esc(t.name)}, ${km(t.m)} km</button>`:''}<p>${people(g)}, ${PACE[g.pace]}${g.ex?'. <b>Example</b>':''}</p></div>${g.mine?'':`<button class="alt" data-g="join" data-k="${k}" ${G.busy?'disabled':''}>${b?'Joining':'Join'}</button>`}</div>${g.mine?`<div class="row"><a class="chip lnk" target="_blank" rel="noopener" href="${esc(calUrl(g,t))}">Add to calendar</a>${G.mode=='online'?`<button class="chip" data-g="invite" data-k="${k}">Invite</button>`:''}<button class="chip" data-g="leave" data-k="${k}" ${G.busy?'disabled':''}>${b?'Leaving':'I can’t go'}</button></div>`:''}</div>`}
+function rows(id){const l=G.list.filter(g=>!id||g.trail==id);
+ return(G.err?`<p class="msg" role="alert">${esc(G.err)}</p>`:'')+(G.state=='load'?'<p class="none">Loading group runs.</p>':G.state=='fail'?'<div class="none"><p style="margin-bottom:10px">Group runs could not be loaded. Check your connection.</p><button class="alt" data-g="again">Try again</button></div>':(id?l:[...l.filter(g=>g.mine),...l.filter(g=>!g.mine)]).map(g=>row(g,!id)).join('')||`<p class="none">${id?'Nobody has scheduled this trail yet. Pick a time and others can join you.':'No runs scheduled yet. Open a trail and press Schedule a run.'}</p>`)
+ +(G.mode=='phone'?'<p class="fine" style="padding-bottom:10px">Group runs are not online yet, so what you schedule stays on this phone.</p>':'')+(l.length?`<p class="cap" style="margin:8px 0 0">Everyone meets at the start of the trail. Only the number of people is shown.${away()?` Times are ${CITY.name} time.`:''}</p>`:'')}
+const nextLine=id=>{const l=G.list.filter(g=>g.trail==id),g=l.find(g=>g.mine)??l[0];return g?`${g.mine?'You are going':'Group run'} ${onDay(g.at)}, ${hour(g.at)}, ${g.n} going`:''};
+function form(t){const p=st.plan;if(!p)return'<button class="go" style="width:100%;margin-top:14px" data-g="plan">Schedule a run</button>';
+ return `<div class="plan"><h3>Schedule this trail</h3><div class="two"><label>Day<input type="date" id="pd" value="${p.d}" min="${isoDay(Date.now())}" max="${isoDay(Date.now()+59*864e5)}"></label><label>Start time<input type="time" id="pt" value="${p.h}" step="300"></label></div>${away()?`<p class="cap" style="margin:0">This is ${CITY.name} time.</p>`:''}
+<div class="row" role="group" aria-label="Pace">${Object.entries({any:'Any pace',easy:'Easy',steady:'Steady',fast:'Fast'}).map(([k,l])=>`<button class="chip" id="gp-${k}" data-g="pace" data-k="${k}" aria-pressed="${p.pace==k}">${l}</button>`).join('')}</div><p class="cap" style="margin:0">${{any:'Everyone is welcome.',easy:'6:30 /km or slower.',steady:'5:30 to 6:30 /km.',fast:'Under 5:30 /km.'}[p.pace]}</p>
+<p style="font-size:15px">Meet at ${meet(t)}. Others see the day, time, pace and how many are going, not who you are. You will be meeting people you don’t know, so choose daylight and tell someone where you’ll be.</p><p id="perr" role="alert" class="perr">${p.err??''}</p>
+<div class="row"><button class="go" data-g="send" ${p.busy?'disabled':''}>${p.busy?'Scheduling':'Schedule'}</button><button class="alt" data-g="noplan">Cancel</button></div></div>`}
+const together=t=>t.mine?'':`<section class="tog"><h2>Run it together</h2><div id="grp" data-id="${t.id}">${rows(t.id)}</div><div id="plan">${form(t)}</div></section>`;
+// Updates only the group parts, so nothing jumps while someone is typing.
+function paint(){const e=$('#grp');if(e){const h=rows(e.dataset.id||null);if(e.dataset.h!=h){const a=e.contains(document.activeElement)?document.activeElement.dataset:null;e.innerHTML=h;e.dataset.h=h;if(a?.k)[...e.querySelectorAll('[data-k]')].find(x=>x.dataset.k==a.k)?.focus({preventScroll:true})}}for(const x of document.querySelectorAll('[data-next]')){const v=nextLine(x.dataset.next);if(x.textContent!=v)x.textContent=v}}
+const repaintForm=()=>{const e=$('#plan');if(e)e.innerHTML=form(get(st.id))};
+document.addEventListener('input',e=>{if(!st.plan)return;if(e.target.id=='pd')st.plan.d=e.target.value;if(e.target.id=='pt')st.plan.h=e.target.value});
+async function group(b){const a=b.dataset.g,k=b.dataset.k,g=k?ungid(k):null;
+ if(a=='again'){G.state='load';paint();return refresh()}
+ if(a=='join')return put(g,true);
+ if(a=='leave')return put(g,false);
+ if(a=='invite'){const t=get(g.trail),text=`I'm running ${t.name} (${km(t.m)} km) on ${onDay(g.at)} at ${hour(g.at)}, ${CITY.name} time. Meet at ${meet(t)}. Join me:`,url=location.origin+location.pathname+'?trail='+t.id;try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='Copied'}}catch(e){if(e.name!='AbortError')b.textContent='Could not share'}return}
+ if(a=='plan'){st.plan={d:isoDay(Date.now()+864e5),h:'07:00',pace:'any'};repaintForm();$('#pd').focus();return}
+ if(a=='noplan'){st.plan=null;repaintForm();$('[data-g=plan]').focus();return}
+ if(a=='pace'){st.plan.pace=k;repaintForm();$('#gp-'+k).focus();return}
+ if(a=='send'){const p=st.plan,at=Date.parse(`${p.d}T${p.h}:00${CITY.off}`);p.err=!Number.isFinite(at)?'Choose a day and a start time.':at<Date.now()+3e5?'That time has passed. Choose a later one.':at>Date.now()+60*864e5?'Choose a day within the next two months.':!G.svc?'Still connecting. Try again in a moment.':'';if(p.err)return repaintForm();
+  p.busy=true;repaintForm();const id=st.id,ok=await put({trail:id,at,pace:p.pace},true);p.busy=false;if(ok&&st.plan==p)st.plan=null;if(st.view=='detail'&&st.id==id){repaintForm();if(ok)$('#grp').scrollIntoView({block:'center'})}}}
 // ---------- HELPERS ----------
 const $=s=>document.querySelector(s),css=v=>{const d=document.createElement('i');d.style.color=`var(${v})`;document.body.append(d);const c=getComputedStyle(d).color;d.remove();return c};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -200,7 +266,7 @@ const all=()=>[...T,...st.mine.map(c=>c.t??=custom(c))];
 const get=id=>all().find(t=>t.id==id);
 const saveMine=()=>store.set('mine',st.mine.map(({id,name,path})=>({id,name,path})));
 
-const st={view:'list',tab:'trails',id:null,open:-1,max:'any',saved:store.get('saved',[]),done:store.get('done',[]),runs:store.get('runs',[]),mine:store.get('mine',[]),pace:store.get('pace',360),voice:store.get('voice','all'),wait:store.get('wait',true),here:null,note:'',run:null,sum:null,naming:false};
+const st={view:'list',tab:'trails',id:null,open:-1,max:'any',saved:store.get('saved',[]),done:store.get('done',[]),runs:store.get('runs',[]),mine:store.get('mine',[]),pace:store.get('pace',360),voice:store.get('voice','all'),wait:store.get('wait',true),here:null,note:'',run:null,sum:null,naming:false,plan:null};
 const mins=m=>Math.round(m/1000*st.pace/60);
 
 // ---------- VOICE ----------
@@ -250,10 +316,10 @@ const settings=()=>`<details id="sets"><summary>Run settings</summary>
 <div class="set"><div>Voice</div><div class="row">${chip('voice','all','Sights and directions',st.voice=='all')}${chip('voice','dir','Directions only',st.voice=='dir')}${chip('voice','off','Off',st.voice=='off')}</div></div>
 <div class="set"><div>Save stories while I run hard<p>They play when you slow down or stop at a light</p></div>${chip('wait','x',st.wait?'On':'Off',st.wait)}</div></details>`;
 function list(){const a=active();return `<header><h1>See Lima on the run</h1></header>${a?`<div class="msg" style="display:block"><b>Unfinished run, ${km(a.k.dist)} km</b><div class="row" style="margin-top:8px"><button class="alt" data-cont>Continue it</button><button class="alt" data-savecut>Save it</button></div></div>`:''}
-<div class="tabs" role="tablist"><button role="tab" id="tab-t" data-tab="trails" aria-selected="${st.tab=='trails'}">Trails</button><button role="tab" id="tab-r" data-tab="runs" aria-selected="${st.tab=='runs'}">My runs</button></div>`+(st.tab=='trails'?trails():runs())}
+<div class="tabs" role="tablist"><button role="tab" id="tab-t" data-tab="trails" aria-selected="${st.tab=='trails'}">Trails</button><button role="tab" id="tab-g" data-tab="group" aria-selected="${st.tab=='group'}">Group runs</button><button role="tab" id="tab-r" data-tab="runs" aria-selected="${st.tab=='runs'}">My runs</button></div>`+(st.tab=='trails'?trails():st.tab=='group'?`<div id="grp">${rows()}</div>`:runs())}
 function trails(){const l=shown();return `<div class="ctl"><div class="row"><button class="go" data-near style="flex:0 1 auto">${st.here?'Update nearest':'Trails near me'}</button><button class="alt" data-free>Explore freely</button></div>${st.note?`<p>${st.note}</p>`:''}
 <div class="row" role="group" aria-label="Filter trails">${[['any','All'],['s','Under 3 km'],['m','3 to 5 km'],['l','Over 5 km'],['free','No traffic lights'],['saved','Saved'],['mine','Mine']].map(x=>chip('max',...x,st.max==x[0])).join('')}</div></div>
-${l.map(t=>`<button class="bib" id="t-${t.id}" data-open="${t.id}">${bib(t)}<span><h2>${esc(t.name)}</h2><p>${t.text}</p><p class="st">${mins(t.m)} min, ${[lightTxt(t),`${new Set(t.stops).size} sights`].filter(Boolean).join(', ')}</p>${st.here?`<p>${near(toStart(t))} from you</p>`:''}</span></button>`).join('')||`<p class="none">${st.max=='saved'?'No saved trails yet. Open a trail and press Save.':st.max=='mine'?'None yet. Explore freely and save your route as a trail, or add a GPX file below.':'No trails match. Try another filter.'}</p>`}
+${l.map(t=>`<button class="bib" id="t-${t.id}" data-open="${t.id}">${bib(t)}<span><h2>${esc(t.name)}</h2><p>${t.text}</p><p class="st">${mins(t.m)} min, ${[lightTxt(t),`${new Set(t.stops).size} sights`].filter(Boolean).join(', ')}</p>${st.here?`<p>${near(toStart(t))} from you</p>`:''}${t.mine?'':`<p class="gnext" data-next="${t.id}">${nextLine(t.id)}</p>`}</span></button>`).join('')||`<p class="none">${st.max=='saved'?'No saved trails yet. Open a trail and press Save.':st.max=='mine'?'None yet. Explore freely and save your route as a trail, or add a GPX file below.':'No trails match. Try another filter.'}</p>`}
 ${settings()}<details id="gpx"><summary>Add a trail from a GPX file</summary><p style="padding-bottom:8px">Export a route from Strava, Garmin or another app, then choose the file here.</p><input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml" aria-label="GPX file"><p id="gmsg" role="status"></p></details>
 <p class="fine">Routes and traffic lights come from OpenStreetMap and have not been checked on the ground. Always look before you cross.</p>`}
 function runs(){const seen=new Set(st.runs.flatMap(r=>r.stops??[])),tr=st.done.filter(i=>T.some(t=>t.id==i)).length;return st.runs.length?`<div class="facts"><div><b>${seen.size} of ${Object.keys(S).length}</b><span>sights seen</span></div><div><b>${tr} of ${T.length}</b><span>trails completed</span></div><div><b>${km(st.runs.reduce((a,r)=>a+r.dist,0))} km</b><span>in total</span></div></div>${st.runs.map((r,i)=>`<button class="runrow" data-run="${i}"><span><b style="color:var(--ink)">${esc(r.name)}</b><br>${new Date(r.start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}, ${clock(r.mov)}, ${(r.stops??[]).length} sights</span><b class="big">${km(r.dist)} km</b></button>`).join('')}`:'<p class="none" style="border:0">The trails you run and the sights you pass will be collected here. Pick a trail to start.</p>'}
@@ -263,7 +329,7 @@ function detail(t){const sv=st.saved.includes(t.id),p=t.path[0];return `<button 
 ${t.mine?'':`<p style="margin-bottom:14px">${t.cross?`${t.cross} other road crossing${t.cross>1?'s':''}`:'No other road crossings on the map'}${t.steps?', and some steps':''}.</p>`}
 <div class="row"><button class="go" data-start>Start run</button><button class="alt" data-preview>Watch a demo run</button></div>
 <div class="row" style="margin-top:8px"><button class="alt" data-save aria-pressed="${sv}">${sv?'Saved':'Save'}</button><a class="alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}">Get to the start</a>${t.mine?'<button class="alt" data-del>Delete trail</button>':''}</div>
-<div class="tip"><b>Using Strava?</b> Start recording there first, then come back here and press Start run. Strava records your workout while Trote guides you.${hosted?'<br><a class="alt" style="margin-top:10px;background:var(--bg)" href="strava://record">Open Strava</a>':''}</div><p style="margin-bottom:16px">${t.tip}</p>${t.stops.length?`<h2 style="font-size:24px">What you will see</h2><ol class="stops">${t.stops.map((k,i)=>{const s=S[k],end=t.loop&&!t.mine&&i==t.stops.length-1;return `<li id="s${i}"><button class="stop" data-stop="${i}" aria-expanded="${st.open==i}"><span class="dot">${end?1:i+1}</span><b>${end?'Back to '+s[0]:s[0]}</b><i>${i?km(t.sm[i])+' km':'Start'}</i></button>${st.open==i?`<div class="about"><p>${s[3]}</p><button class="back" data-hear="${k}">Listen</button> &nbsp; <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[0]+', Lima, Peru')}">Photos and hours</a></div>`:''}</li>`}).join('')}</ol>`:''}`}
+${together(t)}<div class="tip"><b>Using Strava?</b> Start recording there first, then come back here and press Start run. Strava records your workout while Trote guides you.${hosted?'<br><a class="alt" style="margin-top:10px;background:var(--bg)" href="strava://record">Open Strava</a>':''}</div><p style="margin-bottom:16px">${t.tip}</p>${t.stops.length?`<h2 style="font-size:24px">What you will see</h2><ol class="stops">${t.stops.map((k,i)=>{const s=S[k],end=t.loop&&!t.mine&&i==t.stops.length-1;return `<li id="s${i}"><button class="stop" data-stop="${i}" aria-expanded="${st.open==i}"><span class="dot">${end?1:i+1}</span><b>${end?'Back to '+s[0]:s[0]}</b><i>${i?km(t.sm[i])+' km':'Start'}</i></button>${st.open==i?`<div class="about"><p>${s[3]}</p><button class="back" data-hear="${k}">Listen</button> &nbsp; <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[0]+', Lima, Peru')}">Photos and hours</a></div>`:''}</li>`}).join('')}</ol>`:''}`}
 function live(){const r=st.run,held=r.k.hold;return `${r.demo?'<p class="cap" style="margin:0">Demo with a made-up runner, sped up</p>':''}<p id="nxl" style="color:var(--soft)">${r.t?'Next sight':'Nearest sight'}</p><h1 class="next" id="nx"></h1><p class="big" id="nd" style="font-size:26px;color:var(--go);min-height:28px"></p><p class="cap" id="cap" style="margin-top:10px;color:var(--ink);font-size:16px"></p>
 <div class="nums sm"><div><b id="nD"></b><span>km</span></div><div><b id="nT"></b><span id="nTl">time</span></div><div><b id="nP"></b><span>pace /km</span></div></div>
 <p class="msg" id="msg" role="status" hidden></p>
@@ -278,7 +344,7 @@ ${k.length?`<h2 style="font-size:24px;margin:20px 0 6px">What you passed</h2>${k
 ${s.demo?'':`<div class="row" style="margin-top:18px"><button class="alt" data-astrail>Save this route as a trail</button><button class="alt" data-delrun>Delete</button></div>${st.naming?`<label for="tn" style="display:block;margin-top:14px">Trail name</label><input type="text" id="tn" maxlength="60" value="${esc(s.name=='Free run'?'My trail':s.name+' (mine)')}"><button class="go" data-okname>Save trail</button>`:''}`}`}
 function render(){const keep=[...document.querySelectorAll('details[open]')].map(d=>d.id),t=get(st.id);$('#app').className=st.view=='run'?'run':'';$('#view').innerHTML=st.view=='list'?list():st.view=='run'?live():st.view=='sum'?summary(st.sum):detail(t);for(const i of keep)if($('#'+i))$('#'+i).open=true;
  $('#turn').hidden=st.view!='run'||!st.run?.t;draw();if(st.view=='run')show()}
-function open(id){voice.stop();st.id=id;st.view='detail';st.open=-1;go()}
+function open(id){voice.stop();st.plan=null;G.err='';st.id=id;st.view='detail';st.open=-1;go()}
 function go(){render();$('#side').scrollTop=0;map.invalidateSize();fit()}
 
 // ---------- LIVE RUN ----------
@@ -360,7 +426,7 @@ $('#center').onclick=()=>{follow=true;$('#center').hidden=true;if(st.run?.p)map.
 let hold=0;const lockEnd=()=>{clearTimeout(hold);$('#unlock').textContent='Hold to unlock'};
 $('#unlock').addEventListener('pointerdown',()=>{$('#unlock').textContent='Keep holding';hold=setTimeout(()=>{$('#pocket').hidden=true;lockEnd();document.exitFullscreen?.().catch(()=>{})},900)});for(const x of['pointerup','pointercancel','pointerleave'])$('#unlock').addEventListener(x,lockEnd);
 $('#unlock').addEventListener('contextmenu',e=>e.preventDefault());$('#unlock').addEventListener('keydown',e=>{if(e.key=='Enter')$('#pocket').hidden=true});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('#view').contains(b))return;const d=b.dataset,t=get(st.id),top=$('#side').scrollTop;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('#view').contains(b))return;const d=b.dataset,t=get(st.id),top=$('#side').scrollTop;if(d.g)return void group(b);
  if(d.open)return open(d.open);if(d.run){st.sum=st.runs[d.run];st.naming=false;st.view='sum';return go()}
  if('start'in d)return begin(t,false);if('preview'in d)return begin(t,true);if('free'in d)return begin(null,false);
  if('hear'in d){voice.stop();const v=st.voice;if(v=='off')st.voice='dir';voice.say(S[d.hear][3]);st.voice=v;return}
@@ -378,7 +444,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if('del'in d){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete for good?';return}st.mine=st.mine.filter(c=>c.id!=t.id);saveMine();st.id=null;st.view='list';return go()}
  if('back'in d){voice.stop();if(st.view=='sum'&&st.sum.demo)return open(st.back);if(st.view=='sum')st.tab='runs';st.view='list';st.id=null;st.sum=null;return go()}
  if('near'in d){st.note='Finding you.';render();const no=()=>{st.note=hosted?'Your location is off. Allow it in your browser settings and try again.':'This works once the app is on its own web address.';render()};if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(g=>{st.here=[g.coords.latitude,g.coords.longitude];st.note='Nearest trails first.';if(st.view!='list')return;render();me2(st.here,null)},no,{enableHighAccuracy:true,timeout:15000});return}
- if(d.tab)st.tab=d.tab;if(d.max)st.max=d.max;if(d.pace){st.pace=Math.max(180,Math.min(720,st.pace+ +d.pace));store.set('pace',st.pace)}
+ if(d.tab){st.tab=d.tab;G.err=''}if(d.max)st.max=d.max;if(d.pace){st.pace=Math.max(180,Math.min(720,st.pace+ +d.pace));store.set('pace',st.pace)}
  if(d.voice){st.voice=d.voice;store.set('voice',st.voice);if(st.voice=='off')voice.stop();if(st.view=='run')return render2()}if(d.wait){st.wait=!st.wait;store.set('wait',st.wait)}
  if('save'in d){st.saved=st.saved.includes(t.id)?st.saved.filter(x=>x!=t.id):[...st.saved,t.id];store.set('saved',st.saved)}
  if(d.stop!=null){voice.stop();st.open=st.open==d.stop?-1:+d.stop;if(st.open>=0){const s=S[t.stops[st.open]];map.setView([s[1],s[2]],16)}}
@@ -389,7 +455,8 @@ const theme=()=>{base();draw()};new MutationObserver(theme).observe(document.doc
 const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('#map'));
 if(hosted&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({id:st.view=='detail'?st.id:null,max:st.max}));
-const boot=d=>{if(d?.max)st.max=d.max;if(d?.id&&get(d.id))open(d.id);else go()};
+const boot=d=>{if(d?.max)st.max=d.max;const q=new URLSearchParams(location.search).get('trail');if(d?.id&&get(d.id))open(d.id);else if(q&&get(q))open(q);else go()};
+startGroups();
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
