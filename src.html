@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trote Lima</title>
+<meta name="claude:search" content="A sightseeing trail app for Lima, Peru. Pick one of seven ready-made running or walking routes on a map, filter by distance, read about each monument, and follow the trail stop by stop. Similar to a city running guide or self-guided tour app. Shows race-bib style trail cards beside a full map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10262b);--ink:light-dark(#0f2a30,#eef6f5);--soft:light-dark(#4a6268,#a9c0c3);--line:light-dark(#d5dfe0,#2c474d);--sea:light-dark(#9fd3da,#0b3a44);--land:light-dark(#eef0ee,#17303a);--road:light-dark(#fff,#2e4a53);--road2:light-dark(#fff,#3f606a);--park:light-dark(#c3dfb4,#1f4a3c);--go:light-dark(#c01062,#ff6aa8);--ongo:light-dark(#fff,#2a0014);--sun:#ffc72e;--onsun:#0f2a30}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:0}button,a{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:grid;height:100vh;height:100dvh;grid-template-columns:minmax(340px,420px) minmax(0,1fr)}
+#map{background:var(--sea);grid-column:2;grid-row:1;z-index:0}
+#side{grid-column:1;grid-row:1;overflow-y:auto;border-right:1px solid var(--line);overscroll-behavior:contain}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:44% minmax(0,1fr)}#map{grid-column:1;grid-row:1}#side{grid-row:2;border:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<div id="app">
+<style>
+.pad{padding:18px 18px 28px}
+header h1{font-size:36px}header p{color:var(--soft);margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl{margin:16px 0 18px;display:grid;gap:10px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;border-radius:22px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bib{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:16px 0}
+.bib:hover h2{color:var(--go)}
+.num{position:relative;background:var(--sun);color:var(--onsun);border-radius:4px;height:84px;display:grid;place-content:center;text-align:center}
+.num .big{font-size:42px}.num small{font-size:14px;font-weight:600;line-height:1}
+.num::before,.num::after{content:"";position:absolute;inset:6px auto auto 6px;width:7px;height:7px;border-radius:50%;background:var(--bg)}
+.num::after{inset:6px 6px auto auto}
+.bib h2{font-size:23px;margin-bottom:3px}.bib p{color:var(--soft);font-size:15px;line-height:1.4}
+.bib .st{color:var(--ink);font-weight:600;margin-top:4px}
+.none{padding:20px 0;border-top:1px solid var(--line)}
+.fine{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:14px}
+</style>
+<main id="side"><div class="pad" id="view"><header><h1>See Lima on foot</h1><p>Loading the trails.</p></header></div></main>
+<style>
+.back{border:0;background:none;padding:0;min-height:44px;font-weight:600;color:var(--go)}
+.hero{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 14px}.hero h1{font-size:32px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin:16px 0;padding:10px 0;gap:10px}
+.facts b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}.facts span{font-size:14px;color:var(--soft)}
+.go{min-height:50px;border:0;border-radius:6px;background:var(--go);color:var(--ongo);font-weight:600;padding:0 22px;flex:1}
+.alt{min-height:50px;border:1px solid var(--line);border-radius:6px;background:none;font-weight:600;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.tip{background:light-dark(#fff3cc,#3a3413);padding:12px 14px;border-radius:6px;margin:16px 0;font-size:15px}
+ol.stops{list-style:none;margin:8px 0 0;padding:0}
+.stops li{position:relative}
+.stops li:not(:last-child)::before{content:"";position:absolute;left:15px;top:30px;bottom:-14px;width:4px;background:var(--go)}
+.stop{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;width:100%;border:0;background:none;text-align:left;padding:10px 0;min-height:52px;align-items:start}
+.dot{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-content:center;background:var(--sun);color:var(--onsun);font:700 18px/1 "Barlow Condensed",sans-serif}
+.stop b{padding-top:5px}.stop i{font-style:normal;color:var(--soft);font-size:14px;padding-top:7px}
+.about{padding:0 0 14px 46px;color:var(--soft)}.about a{color:var(--go);display:inline-block;padding:8px 0}
+.live{position:sticky;top:0;background:var(--bg);padding-bottom:6px;z-index:1}
+.next{font-size:34px}.msg{margin:12px 0;padding:12px 14px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.bar{height:10px;border-radius:5px;background:var(--line);margin:14px 0;overflow:hidden}.bar div{height:100%;background:var(--go);width:0}
+.pin{border-radius:50%;background:var(--sun);color:var(--onsun);border:2px solid var(--onsun);display:grid;place-content:center;font:700 16px/1 "Barlow Condensed",sans-serif}
+.pin.on{background:var(--go);color:var(--ongo)}
+.me{border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff}
+.leaflet-container{font:13px Barlow,sans-serif}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}
+.lab{background:none;border:0;box-shadow:none;color:var(--soft);font:600 15px "Barlow Condensed",sans-serif;text-align:center;white-space:nowrap}.lab.sea{color:light-dark(#17616c,#8fc7cf)}
+</style>
+<div id="map" role="application" aria-label="Map of Lima trails"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+// ---------- MAP DATA (from OpenStreetMap, compressed) ----------
+const DATA=/*DATA*/;
+
+// ---------- SIGHTS: name, latitude, longitude, text. Edit the text freely. ----------
+const S={
+reiche:['Parque María Reiche',-12.11524,-77.04888,'A clifftop park that honours the archaeologist who devoted her life to the Nazca lines. Look for the famous figures, such as the hummingbird and the monkey, drawn in plants and flowers.'],
+grau:['Parque Miguel Grau',-12.11888,-77.04501,'A wide lawn above the ocean, named after Peru’s great naval hero, Admiral Miguel Grau.'],
+chino:['Parque Chino',-12.12174,-77.04338,'A small Chinese-style garden right beside the cliff path.'],
+faro:['Faro La Marina',-12.12367,-77.04015,'This lighthouse dates from 1900. Its stripes make it the easiest landmark to spot along the cliffs.'],
+raim:['Parque Raimondi',-12.12464,-77.03863,'Paragliders launch from the edge of this park when the wind is right. It is named after the naturalist Antonio Raimondi.'],
+beso:['Parque del Amor and El Beso',-12.12699,-77.03663,'Víctor Delfín’s giant sculpture of a kissing couple faces the Pacific. The park opened on Valentine’s Day in 1993, with love poetry set into its mosaic walls.'],
+inti:['Parque Intihuatana',-12.12856,-77.03537,'Across the Villena bridge from Parque del Amor. The large abstract sculpture is by the Peruvian artist Fernando de Szyszlo.'],
+larco:['Larcomar',-12.13171,-77.0304,'An open-air shopping centre built into the cliff in 1998. Good for water, toilets and an ocean view.'],
+domo:['Parque Domodossola',-12.13448,-77.02838,'A quieter viewpoint on the way to Barranco, with the whole bay curving away below you.'],
+mac:['Museum of Contemporary Art',-12.13658,-77.02324,'MAC Lima sits where Miraflores ends and Barranco begins. Its garden and sculptures show from the street.'],
+saenz:['Mirador Sáenz Peña',-12.14343,-77.02475,'A boulevard of old mansions that ends at a balcony over the sea. One of the best sunset spots in Barranco.'],
+plaza:['Parque Municipal de Barranco',-12.1494,-77.02127,'Barranco’s main square, with palms, a church and the old library around it.'],
+puente:['Puente de los Suspiros',-12.14916,-77.02257,'The wooden Bridge of Sighs, first opened in 1876. Local legend says your wish comes true if you cross it for the first time holding your breath.'],
+mir2:['Barranco clifftop viewpoint',-12.15025,-77.02417,'Past the old hermitage church, the path ends at a railing with the ocean straight ahead.'],
+kennedy:['Parque Kennedy',-12.12186,-77.03046,'The lively centre of Miraflores, known for its street food, painters and resident cats.'],
+huaca:['Huaca Pucllana',-12.1107,-77.0333,'An adobe pyramid built by the Lima culture around the year 500, now surrounded by apartment blocks. You can see a lot from the street; going in needs a ticket.'],
+reducto:['Parque Reducto',-12.12618,-77.02282,'A defensive position from the Battle of Miraflores in January 1881, kept today as a park.'],
+sanmartin:['Plaza San Martín',-12.05165,-77.03463,'Opened in 1921 for the centenary of independence, with the liberator José de San Martín on horseback in the middle.'],
+merced:['Iglesia de la Merced',-12.04837,-77.03248,'Stop for the richly carved stone front. You are on Jirón de la Unión, the pedestrian street between the two main squares.'],
+mayor:['Plaza Mayor',-12.04591,-77.03062,'Lima was founded here in 1535, and independence was declared here in 1821. The bronze fountain from 1651 is the oldest thing in the square. The cathedral and Government Palace face it.'],
+domingo:['Convento de Santo Domingo',-12.04408,-77.03161,'The pink church that holds the tombs of Santa Rosa de Lima and San Martín de Porres.'],
+liter:['Casa de la Literatura',-12.04442,-77.02876,'The House of Peruvian Literature fills the old Desamparados railway station.'],
+francisco:['San Francisco',-12.0453,-77.02743,'A yellow baroque church and monastery, known for its old library and the bone-filled catacombs below.'],
+muralla:['Parque de la Muralla',-12.04442,-77.02631,'A riverside park beside the uncovered remains of the wall that once circled colonial Lima.'],
+bolivar:['Plaza Bolívar',-12.04761,-77.02611,'The square in front of Congress, with Simón Bolívar on a rearing horse. The old Inquisition building is on the same square.'],
+tagle:['Palacio Torre Tagle',-12.0486,-77.02943,'An 18th-century mansion with two of the finest carved wooden balconies in the city.']};
+
+// ---------- TRAILS ----------
+const day='Run this one early in the day.';
+const T=[
+{id:'cliff',name:'Miraflores clifftops',area:'Miraflores',loop:0,text:'Park after park along the top of the cliffs, almost all on footpaths.',stops:['reiche','grau','chino','faro','raim','beso','inti','larco'],tip:'The path is shared with cyclists and gets busy at sunset. Mornings are calmer.'},
+{id:'loop',name:'Kennedy and the lighthouse',area:'Miraflores',loop:1,text:'A loop from the middle of Miraflores to the ocean and back.',stops:['kennedy','larco','inti','beso','raim','faro','kennedy'],tip:'Starts and ends where most visitors stay. A good first run in the city.'},
+{id:'bohemia',name:'Barranco stairs and murals',area:'Barranco',loop:1,text:'A short loop through the old seaside district, with some steps.',stops:['plaza','puente','mir2','saenz','plaza'],tip:'Some steps are uneven, so walk those parts. Look out for murals around the Bajada de Baños.'},
+{id:'barr',name:'Larcomar to the Bridge of Sighs',area:'Miraflores to Barranco',loop:0,text:'From the modern cliffside into bohemian Barranco.',stops:['larco','domo','mac','saenz','plaza','puente'],tip:'The path goes down and up again between the two districts. Take care at the road crossings there.'},
+{id:'centro',name:'Historic centre',area:'Cercado de Lima',loop:1,text:'Two great squares, four churches and convents, and the old city wall.',stops:['sanmartin','merced','mayor','domingo','liter','francisco','muralla','bolivar','tagle','sanmartin'],tip:'Go in daylight, stay on the main streets and keep your phone out of sight. Early morning is best, before the crowds.'},
+{id:'huaca',name:'The pyramid loop',area:'Miraflores',loop:1,text:'City streets to a 1,500-year-old pyramid, then back past a battlefield.',stops:['kennedy','huaca','reducto','kennedy'],tip:'This one is mostly pavements and traffic lights. Early Sunday is quietest.'},
+{id:'coast',name:'The whole coast',area:'Miraflores to Barranco',loop:0,text:'Every clifftop park, then on to the Bridge of Sighs.',stops:['reiche','grau','chino','faro','raim','beso','inti','larco','domo','saenz','puente','plaza'],tip:'One way, so plan your ride back from Barranco. There is little shade: bring water.'}];
+
+// ---------- HELPERS ----------
+const $=s=>document.querySelector(s),css=v=>{const d=document.createElement('i');d.style.color=`var(${v})`;document.body.append(d);const c=getComputedStyle(d).color;d.remove();return c};
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const dec=s=>{const v=[];let n=0,h=0;for(const c of s){const d=A.indexOf(c);n|=(d&31)<<h;h+=5;if(d<32){v.push(n&1?-(n+1)/2:n/2);n=h=0}}let a=-1213000,b=-7703000;const o=[];for(let i=0;i<v.length;i+=2)o.push([(a+=v[i])/1e5,(b+=v[i+1])/1e5]);return o};
+const dist=(a,b)=>{const r=Math.PI/180;return Math.hypot((b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),(b[0]-a[0])*r)*6371000};
+const km=m=>(m/1000).toFixed(1),near=m=>m<1000?Math.round(m/10)*10+' m':km(m)+' km';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('trote-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('trote-'+k,JSON.stringify(v))}catch{}}};
+for(const t of T){const r=DATA.routes[t.id];t.m=r.m;t.path=[];t.at=[0];for(const l of r.legs){t.path.push(...dec(l).slice(t.path.length?1:0));t.at.push(t.path.length-1)}
+ t.cum=[0];for(let i=1;i<t.path.length;i++)t.cum.push(t.cum[i-1]+dist(t.path[i-1],t.path[i]));
+ const f=t.m/t.cum.at(-1);t.cum=t.cum.map(x=>x*f);t.sm=t.at.map(i=>t.cum[i])}
+const st={view:'list',id:null,open:-1,mode:store.get('mode','run'),max:'any',saved:store.get('saved',[]),done:store.get('done',[]),run:null};
+const mins=m=>Math.round(m/1000*(st.mode=='run'?6.5:13));
+
+// ---------- MAP ----------
+const map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:19,zoomSnap:.25});
+L.control.zoom({position:'topright'}).addTo(map);
+map.attributionControl.setPrefix('').addAttribution('Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
+map.setView([-12.133,-77.033],14);
+const cv=L.canvas({padding:.4}),own=L.layerGroup().addTo(map),routes=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);let me=null;
+const lab=(p,t,c='')=>L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'lab '+c,html:t,iconSize:[150,20]})});
+function base(){own.clearLayers();const g=k=>DATA.base[k].split('.').map(dec),o={renderer:cv,interactive:false};
+ // land: join the coastline pieces north to south, then close the shape inland
+ const c=g('coast'),used=new Set(),lines=[];for(let i=0;i<c.length;i++){if(used.has(i))continue;let l=c[i].slice();used.add(i);let hit=1;while(hit){hit=0;c.forEach((x,j)=>{if(used.has(j))return;if(dist(l.at(-1),x[0])<3){l=l.concat(x.slice(1));used.add(j);hit=1}else if(dist(l[0],x.at(-1))<3){l=x.concat(l.slice(1));used.add(j);hit=1}})}lines.push(l)}
+ let s=lines.sort((a,b)=>b.length-a.length)[0];if(s[0][0]<s.at(-1)[0])s=s.slice().reverse();
+ L.polygon([[-11.9,-77.16],[-12.05,-77.155],[-12.075,-77.115],[-12.095,-77.075],...s,[-12.175,-77.03],[-12.3,-76.9],[-12.3,-76.7],[-11.9,-76.7]],{...o,stroke:false,fillColor:css('--land'),fillOpacity:1}).addTo(own);
+ for(const p of g('park'))L.polygon(p,{...o,stroke:false,fillColor:css('--park'),fillOpacity:1}).addTo(own);
+ L.polyline(g('minor'),{...o,color:css('--road'),weight:2.5}).addTo(own);L.polyline(g('major'),{...o,color:css('--road2'),weight:5}).addTo(own);
+ lab([-12.137,-77.043],'Pacific Ocean','sea').addTo(own);lab([-12.1187,-77.0275],'Miraflores').addTo(own);lab([-12.1455,-77.0195],'Barranco').addTo(own)}
+base();
+// Detailed street map. It loads when the app runs on its own website.
+const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
+if(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)){tiles.once('tileload',()=>map.removeLayer(own));tiles.once('tileerror',()=>{if(map.hasLayer(own))map.removeLayer(tiles)});tiles.addTo(map)}
+const pad=()=>({padding:[34,34]});
+function draw(){routes.clearLayers();pins.clearLayers();const t=T.find(x=>x.id==st.id);
+ if(!t){for(const x of shown()){L.polyline(x.path,{color:css('--go'),weight:4,opacity:.85}).addTo(routes);const h=L.polyline(x.path,{weight:26,opacity:0}).addTo(routes);h.on('click',()=>open(x.id)).bindTooltip(x.name)}return}
+ L.polyline(t.path,{color:css('--bg'),weight:10}).addTo(routes);L.polyline(t.path,{color:css('--go'),weight:6}).addTo(routes);
+ t.stops.forEach((k,i)=>{if(t.loop&&i==t.stops.length-1)return;const s=S[k];L.marker([s[1],s[2]],{title:s[0],alt:s[0],icon:L.divIcon({className:'pin'+(st.open==i?' on':''),html:i+1,iconSize:[30,30]})}).on('click',()=>{if(st.run)return;st.open=i;render();scrollStop()}).addTo(pins)})}
+const fit=()=>{const t=T.find(x=>x.id==st.id);map.fitBounds(L.latLngBounds(t?t.path:T.filter(x=>x.id!='centro').flatMap(x=>x.path)),pad())};
+const scrollStop=()=>$('#s'+st.open)?.scrollIntoView({block:'nearest'});
+
+// ---------- SCREENS ----------
+const shown=()=>T.filter(t=>st.max=='any'||(st.max=='saved'?st.saved.includes(t.id):st.max=='s'?t.m<3000:st.max=='m'?t.m>=3000&&t.m<=5000:t.m>5000)).sort((a,b)=>a.m-b.m);
+const chip=(k,v,l,on)=>`<button class="chip" id="${k}-${v}" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
+const bib=t=>`<span class="num"><span class="big">${km(t.m)}</span><small>km</small></span>`;
+const modes=()=>`<div class="row" role="group" aria-label="How you travel">${chip('mode','run','Run',st.mode=='run')}${chip('mode','walk','Walk',st.mode=='walk')}</div>`;
+function list(){const l=shown();return `<header><h1>See Lima on foot</h1><p>Pick a trail and follow it past the sights.</p></header>
+<div class="ctl">${modes()}<div class="row" role="group" aria-label="Trail length">${[['any','All'],['s','Under 3 km'],['m','3 to 5 km'],['l','Over 5 km'],['saved','Saved']].map(x=>chip('max',...x,st.max==x[0])).join('')}</div></div>
+${l.map(t=>`<button class="bib" id="t-${t.id}" data-open="${t.id}">${bib(t)}<span><h2>${t.name}</h2><p>${t.text}</p><p class="st">About ${mins(t.m)} min, ${new Set(t.stops).size} sights${st.done.includes(t.id)?', completed':''}</p></span></button>`).join('')||`<p class="none">${st.max=='saved'?'No saved trails yet. Open a trail and press Save.':'No trails of this length yet. Try another one.'}</p>`}
+<p class="fine">First version. Routes come from OpenStreetMap and have not been checked on the ground, so watch for closed paths and traffic.</p>`}
+function detail(t){const sv=st.saved.includes(t.id),dn=st.done.includes(t.id),p=t.path[0];return `<button class="back" data-back>Back to all trails</button>
+<div class="hero">${bib(t)}<div><h1>${t.name}</h1><p>${t.area}</p></div></div><p>${t.text}</p>
+<div class="facts"><div><b>${mins(t.m)} min</b><span>${st.mode=='run'?'running':'walking'}, without stops</span></div><div><b>${new Set(t.stops).size}</b><span>sights</span></div><div><b>${t.loop?'Loop':'One way'}</b><span>${t.loop?'ends at the start':'ends elsewhere'}</span></div></div>
+${modes()}<div class="row" style="margin-top:12px"><button class="go" data-start>Start trail</button><button class="alt" data-preview>Preview</button></div>
+<div class="row" style="margin-top:8px"><button class="alt" data-save aria-pressed="${sv}">${sv?'Saved':'Save'}</button><button class="alt" data-done aria-pressed="${dn}">${dn?'Completed':'Mark completed'}</button><a class="alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}">Get to the start</a></div>
+<p class="tip">${t.tip}</p><h2 style="font-size:24px">What you will see</h2>
+<ol class="stops">${t.stops.map((k,i)=>{const s=S[k],end=t.loop&&i==t.stops.length-1;return `<li id="s${i}"><button class="stop" data-stop="${i}" aria-expanded="${st.open==i}"><span class="dot">${end?1:i+1}</span><b>${end?'Back to '+s[0]:s[0]}</b><i>${i?km(t.sm[i])+' km':'Start'}</i></button>${st.open==i?`<div class="about"><p>${s[3]}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[0]+', Lima, Peru')}">Photos and opening hours</a></div>`:''}</li>`}).join('')}</ol>`}
+function live(t){const r=st.run;return `<div class="live"><p style="color:var(--soft)">${r.gps?'Following your location':'Preview of the trail'}</p><p id="lab2" style="margin-top:8px">Next sight</p><h1 class="next" id="nx"></h1><p class="big" id="nd" style="font-size:26px;color:var(--go)"></p>
+<div class="bar"><div id="pb"></div></div><p id="left"></p></div><p class="msg" id="msg" role="status" hidden></p><div id="card"></div>
+<div class="row" style="margin-top:16px">${r.gps?'':'<button class="alt" data-pause>Pause</button><button class="alt" data-skip>Next sight</button>'}<button class="go" data-end>End trail</button></div>`}
+function render(){const t=T.find(x=>x.id==st.id);$('#view').innerHTML=st.view=='list'?list():st.view=='run'?live(t):detail(t);draw()}
+function open(id){st.id=id;st.view='detail';st.open=-1;render();$('#side').scrollTop=0;map.invalidateSize();fit()}
+
+// ---------- FOLLOWING A TRAIL ----------
+let timer=0,watch=null;
+function point(t,m){let i=1;while(i<t.cum.length-1&&t.cum[i]<m)i++;const f=Math.max(0,Math.min(1,(m-t.cum[i-1])/((t.cum[i]-t.cum[i-1])||1))),a=t.path[i-1],b=t.path[i];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+// Finds where you are along the trail: looks just ahead of your last position first, so loops do not confuse it.
+function locate(t,p,last){const scan=(lo,hi)=>{let best=[1e9,0];const k=Math.cos(p[0]*Math.PI/180);for(let i=1;i<t.path.length;i++){if(t.cum[i]<lo||t.cum[i-1]>hi)continue;const a=t.path[i-1],b=t.path[i],x=(b[1]-a[1])*k,y=b[0]-a[0],q=x*x+y*y,f=q?Math.max(0,Math.min(1,((p[1]-a[1])*k*x+(p[0]-a[0])*y)/q)):0,d=dist(p,[a[0]+y*f,a[1]+(b[1]-a[1])*f]);if(d<best[0]-1)best=[d,t.cum[i-1]+(t.cum[i]-t.cum[i-1])*f]}return best};
+ const n=scan(last-60,last+400);return n[0]<=60?n:scan(0,1e9)}
+function begin(gps){const t=T.find(x=>x.id==st.id);stop();st.run={gps,m:0,hit:-1,play:true,fixes:0};st.view='run';render();$('#side').scrollTop=0;dot(t.path[0]);
+ if(gps){$('#left').textContent='Waiting for your location. Allow it if your phone asks.';
+  if(!navigator.geolocation)return noGps();
+  watch=navigator.geolocation.watchPosition(g=>{const r=st.run;if(!r)return;const p=[g.coords.latitude,g.coords.longitude];dot(p);
+   let[d,m]=locate(t,p,r.m);if(!r.fixes++){const s=dist(p,t.path[0]);if(s<60){m=0;d=s}map.setView(p,16)}else map.panTo(p);
+   const first=dist(p,t.path[0]);
+   if(d>60+Math.min(40,g.coords.accuracy||0)){say(r.hit<0?`You are ${near(first)} from the start.`:`You are ${near(d)} off the trail. Head back to the pink line.`);if(r.hit<0){$('#lab2').textContent='Go to the start';$('#nx').textContent=S[t.stops[0]][0];$('#nd').textContent=near(first);$('#left').textContent=km(t.m)+' km trail'}return}
+   say('');r.m=m;tick(t)},e=>e.code==1||!st.run?.fixes?noGps():say('Location signal lost. Trying again.'),{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
+ else{map.setView(t.path[0],15.5);tick(t);let l=performance.now(),hold=2500;const step=n=>{const r=st.run;if(!r||r.gps)return;const dt=Math.min(100,n-l);l=n;if(r.play){if(hold>0)hold-=dt;else{const b=r.hit;r.m=Math.min(t.m,r.m+dt*t.m/38000);tick(t);if(r.hit!=b)hold=2600}}timer=requestAnimationFrame(step)};timer=requestAnimationFrame(step)}}
+function noGps(){stop();$('#side .live p').textContent='Location is off';$('#card').innerHTML='<button class="alt" data-preview>Preview the trail instead</button>';$('#nx').textContent=S[T.find(x=>x.id==st.id).stops[0]][0];$('#lab2').textContent='Starts at';$('#left').textContent='';say('Your location is not available here. Location works once the app is on its own web address and you allow access.')}
+const say=s=>{const m=$('#msg');if(m){m.hidden=!s;if(m.textContent!=s)m.textContent=s}};
+function dot(p){if(!me)me=L.marker(p,{interactive:false,zIndexOffset:999,icon:L.divIcon({className:'me',iconSize:[20,20]})}).addTo(map);else me.setLatLng(p)}
+function tick(t){const r=st.run;let h=r.hit;while(h+1<t.sm.length&&r.m>=t.sm[h+1]-(r.gps?35:1))h++;
+ if(h>r.hit){r.hit=h;const s=S[t.stops[h]],end=h==t.sm.length-1;$('#card').innerHTML=`<h2 style="font-size:24px;margin:14px 0 4px">${end?'Finish: ':'You are at '}${s[0]}</h2><p>${s[3]}</p>`;
+  if(end){if(r.gps&&!st.done.includes(t.id)){st.done.push(t.id);store.set('done',st.done)}say(r.gps?'Trail complete. Well done.':'That is the whole trail.');r.play=false}}
+ const n=t.stops[r.hit+1];$('#lab2').textContent=n?'Next sight':'Trail complete';$('#nx').textContent=n?S[n][0]:t.name;$('#nd').textContent=n?near(Math.max(0,t.sm[r.hit+1]-r.m)):km(t.m)+' km';
+ $('#pb').style.width=r.m/t.m*100+'%';$('#left').textContent=n?near(t.m-r.m)+' to go':'';
+ if(!r.gps){const p=point(t,r.m);dot(p);if(!map.getBounds().pad(-.25).contains(p))map.panTo(p)}}
+function stop(){cancelAnimationFrame(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
+const flip=(k,id)=>{st[k]=st[k].includes(id)?st[k].filter(x=>x!=id):[...st[k],id];store.set(k,st[k])};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('#view').contains(b))return;const d=b.dataset,t=T.find(x=>x.id==st.id),top=$('#side').scrollTop;
+ if(d.open)return open(d.open);
+ if('start'in d)return begin(true);if('preview'in d)return begin(false);
+ if('pause'in d){st.run.play=!st.run.play;b.textContent=st.run.play?'Pause':'Resume';return}
+ if('skip'in d){const r=st.run;if(t.sm[r.hit+1]!=null){r.m=t.sm[r.hit+1];tick(t)}return}
+ if('end'in d){stop();st.run=null;if(me){me.remove();me=null}return open(st.id)}
+ if('back'in d){st.view='list';st.id=null;render();$('#side').scrollTop=0;return fit()}
+ if(d.mode){st.mode=d.mode;store.set('mode',d.mode)}if(d.max)st.max=d.max;
+ if('save'in d)flip('saved',t.id);if('done'in d)flip('done',t.id);
+ if(d.stop!=null){st.open=st.open==d.stop?-1:+d.stop;if(st.open>=0){const s=S[t.stops[st.open]];map.setView([s[1],s[2]],16)}}
+ const sel=b.id?'#'+b.id:d.stop!=null?`[data-stop="${d.stop}"]`:'save'in d?'[data-save]':'done'in d?'[data-done]':null;
+ render();$('#side').scrollTop=top;if(sel)$(sel)?.focus({preventScroll:true})});
+const theme=()=>{base();draw()};new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('#map'));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({id:st.id,max:st.max}));
+const boot=d=>{if(d?.max)st.max=d.max;if(d?.id&&T.some(t=>t.id==d.id))open(d.id);else{render();fit()}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

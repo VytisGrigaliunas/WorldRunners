@@ -1,0 +1,58 @@
+import re
+s=open('src.html').read()
+# reuse head, styles, sights and trail text from version 1
+head,rest=s.split('<div id="app">',1)
+style=rest[:rest.index('<div id="map"')]
+sights=rest[rest.index('const S={'):rest.index('// ---------- HELPERS')]
+head=head.replace('Pick one of seven ready-made running or walking routes on a map, filter by distance, read about each monument, and follow the trail stop by stop. Similar to a city running guide or self-guided tour app. Shows race-bib style trail cards beside a full map.','Pick a ready-made running trail, then follow it while the app tells you where to turn, warns of traffic lights and tells the story of each monument aloud. Works alongside Strava. Similar to an audio city tour made for runners. Race-bib style trail cards beside a full map.')
+head=head.replace('</head>','<!--PWA--></head>')
+new='''
+.go,.alt{white-space:nowrap}.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:14px 0 4px}.tabs button{min-height:48px;border:0;background:none;font-weight:600;color:var(--soft);border-bottom:4px solid transparent}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--go)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:4px 0 10px}.nums b{display:block;font:700 clamp(38px,11vw,50px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.nums.sm b{font-size:26px}.nums span{font-size:14px;color:var(--soft)}
+#turn{position:absolute;z-index:900;left:10px;right:64px;top:10px;background:var(--ink);color:var(--bg);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+#turn[hidden]{display:none}#turn svg{width:44px;height:44px}#turn b{font:700 26px/1 "Barlow Condensed",sans-serif;display:block}#turn span{font-weight:500;line-height:1.25;display:block;margin-top:3px}
+#wrap{position:relative;grid-column:2;grid-row:1;min-height:0}#wrap #map{position:absolute;inset:0}
+#center{position:absolute;z-index:900;right:10px;bottom:28px;min-height:44px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;padding:0 14px}#center[hidden]{display:none}
+@media(max-width:760px){#wrap{grid-column:1;grid-row:1}#app.run{grid-template-rows:46% minmax(0,1fr)}#app.run .pad{padding-top:12px}}
+.sight{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:12px}.sight b{font-weight:600}
+.cap{font-size:15px;color:var(--soft);min-height:24px;margin-bottom:10px}
+#pocket{position:fixed;inset:0;z-index:2000;background:#000;color:#9aa5a7;display:grid;place-content:center;text-align:center;gap:14px;touch-action:none;user-select:none;-webkit-user-select:none}#pocket[hidden]{display:none}#pocket b{font:700 64px/1 "Barlow Condensed",sans-serif;color:#d8dfe0}#pocket button{min-height:64px;padding:0 28px;border:1px solid #566;border-radius:32px;background:none;color:#d8dfe0;font-weight:600}
+.split{display:grid;grid-template-columns:44px minmax(0,1fr) 62px;gap:10px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}.split div{height:18px;background:var(--go);border-radius:3px}
+.runrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:14px 0}.runrow span{color:var(--soft);font-size:15px}.runrow b.big{font-size:28px}
+details{border-top:1px solid var(--line);padding:4px 0}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"\\2212"}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;flex-wrap:wrap}.set p{font-size:14px;color:var(--soft)}
+input[type=text]{font:inherit;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);margin:6px 0 10px}
+.light{background:none;border:0}.light i{display:block;width:12px;height:12px;border-radius:50%;background:#e23b2e;border:2px solid #fff;box-shadow:0 0 0 1px #0f2a30}
+.arrow svg{display:block;overflow:visible}.leaflet-basemap-pane{pointer-events:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+</style>
+'''
+i=style.rindex('</style>');style=style[:i]+new.lstrip()+style[i+8:]
+body='<div id="app">'+style+'''<div id="wrap"><div id="map" role="application" aria-label="Map"></div><div id="turn" role="status" hidden></div><button id="center" hidden>Follow me</button></div>
+</div>
+<div id="pocket" hidden><div><b id="pk"></b><p id="pk2"></p></div><button id="unlock">Hold to unlock</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+// ---------- MAP DATA (from OpenStreetMap, compressed) ----------
+const DATA=/*DATA*/;
+
+// ---------- SIGHTS: name, latitude, longitude, text. This text is also read aloud. ----------
+'''+sights+open('stories.js').read()+open('engine.js').read()+open('app.js').read()+'}\n</script></body></html>\n'
+out=(head+body).replace('/*DATA*/',open('data.json').read())
+open('index.html','w').write(out.replace('<!--PWA-->',''))
+import os,shutil
+os.makedirs('site',exist_ok=True)
+pwa='<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2a30"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">'
+h=out.replace('<!--PWA-->',pwa).replace('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','leaflet.js').replace('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','leaflet.css')
+open('site/index.html','w').write(h)
+for f in('leaflet.js','leaflet.css'):shutil.copy('t/package/dist/'+f,'site/'+f)
+open('site/manifest.webmanifest','w').write('{"name":"Trote Lima","short_name":"Trote","start_url":"./","display":"standalone","orientation":"portrait","background_color":"#0f2a30","theme_color":"#0f2a30","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}')
+open('site/sw.js','w').write('''// Keeps the app working without internet. Map pictures you have already seen are kept too.
+const C='trote-3',T='trote-tiles',F=['./','index.html','leaflet.js','leaflet.css','manifest.webmanifest','icon-192.png'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!=T).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=e.request.url;if(e.request.method!='GET'||!u.startsWith('http'))return;
+ if(/tile\\.openstreetmap|fonts\\.g/.test(u))return e.respondWith(caches.open(T).then(async c=>{const h=await c.match(u);if(h)return h;const r=await fetch(e.request);if(r.ok||r.type=='opaque')c.put(u,r.clone());return r}));
+ if(u.startsWith(self.location.origin))e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+''')
