@@ -8,13 +8,18 @@ Live app: https://worldrunners.netlify.app
 - `site/` is the finished app, the part that goes online.
 - `app.js` screens, map, voice and live run. `engine.js` GPS and distance. `social.js` group runs.
 - `src.html` sights, trails and styles. `stories.js` audio teasers and recap facts. `data.json` map and routes.
+- `planner.js` turns trails to start anywhere, and makes loops of a chosen distance. `graph.json` streets and paths it uses (built by `graph.py`).
+- `close.js` closes one-way trails into loops.
 - `config.js` address and public key of the online database (Supabase). Never put a secret key here.
 - `group-runs.sql` sets up the database.
 - `mk.py` builds `site/` from the files above: `python3 mk.py`.
-- `test3.py`, `test4.py` automatic tests.
+- `test3.py`, `test4.py`, `test5.py` automatic tests.
 
 ## Versions
 - `version-1` Strava companion with audio stories.
 - `version-2` group runs.
+- `version-3` every trail is a loop from wherever you start, and loops by distance.
+
+Streets for loops: OpenStreetMap through github.com/rodrigolopezu/road-network-extraction-lima-osmnx.
 
 Map data © OpenStreetMap contributors (ODbL).

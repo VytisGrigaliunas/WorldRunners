@@ -56,6 +56,6 @@ with sync_playwright() as p:
             g.click('[data-run="0"]');g.click('[data-astrail]');g.fill('#tn','T');g.click('[data-okname]');print(g.inner_text('#view h1'))
     g=mk();g.click('[data-open=barr]');g.click('[data-start]');w=walk('barr');s=feed(g,w[:400]);g.click('[data-quiet]');print('quiet btn',g.inner_text('[data-quiet]'));s=feed(g,w[400:760],s);print([x for x in g.evaluate('spoken') if 'ease' in x]);g.click('[data-quiet]');feed(g,w[760:790],s);print(g.evaluate('spoken')[-4:])
     g.click('[data-pocket]');g.screenshot(path='9.png');g.reload();g.wait_for_timeout(300);print('resume',g.locator('[data-cont]').count());g.click('[data-savecut]');g.wait_for_timeout(200);print(g.inner_text('#view')[-120:])
-    g=mk();g.click('[data-free]');feed(g,walk('cliff')[:700]);print('FREE',g.evaluate('spoken')[:9],g.inner_text('#nx'),g.inner_text('#nd'));g.screenshot(path='10.png')
+    g=mk();g.click('[data-explore]');g.click('[data-free]');feed(g,walk('cliff')[:700]);print('FREE',g.evaluate('spoken')[:9],g.inner_text('#nx'),g.inner_text('#nd'));g.screenshot(path='10.png')
     g=mk(1200,800,host='http://claude.localhost:9/',f='');g.click('[data-open=loop]');g.click('[data-preview]');g.wait_for_timeout(9000);g.screenshot(path='12.png');g.wait_for_timeout(65000);sp=g.evaluate('spoken');print('DEMO',[x for x in sp if 'ease' in x or 'wait, here' in x or 'Here is' in x or 'complete' in x]);g.click('[data-pause]');g.click('[data-finish]');print(g.inner_text('#view h1'),g.locator('a[href^=strava]').count())
     br.close()
