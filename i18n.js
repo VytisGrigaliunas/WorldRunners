@@ -2,7 +2,9 @@
 // ---------- LANGUAGE AND UNITS ----------
 // Texts on screen are written as «English|Español». lx() keeps the half that is needed.
 const pref={get(k,d){try{return JSON.parse(localStorage.getItem('trote-'+k))??d}catch{return d}}};
-let LANG=pref.get('lang',/^es/i.test(navigator.language||'')?'es':'en'),UNIT=pref.get('unit',/^en-US/i.test(navigator.language||'')?'mi':'km');
+let LANG=pref.get('lang',/^es/i.test(navigator.language||'')?'es':'en'),UNIT=pref.get('unit',null);
+// Kilometres unless the phone is in US English and in the United States. Many phones elsewhere use US English too.
+if(!UNIT){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}UNIT=/^en-US/i.test(navigator.language||'')&&/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage|Boise|Indiana|Kentucky)|Pacific\/Honolulu)/.test(z)?'mi':'km'}
 const lx=s=>{s=String(s);for(let p;p!=s;){p=s;s=s.replace(/«([^«|»]*)\|([^«»]*)»/g,(m,a,b)=>LANG=='es'?b:a)}return s};
 const loc=()=>LANG=='es'?'es-PE':'en-GB';
 const U=()=>UNIT=='mi'?{m:1609.344,n:'mi',min:2,max:9}:{m:1000,n:'km',min:3,max:15};

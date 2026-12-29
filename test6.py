@@ -7,8 +7,8 @@ def scan(g,n):
     if '«' in x or '»' in x or 'undefined' in x or 'NaN' in x:bad.append((n,[l for l in x.split('\n') if any(c in l for c in('«','»','undefined','NaN'))][:3]))
 with sync_playwright() as p:
     br=p.chromium.launch()
-    def mk(loc,w=412):
-        c=br.new_context(locale=loc,viewport={'width':w,'height':915},accept_downloads=True,timezone_id='America/Lima');g=c.new_page();g.add_init_script(FAKE.replace('-12.1494,longitude:-77.0213','-12.1215,longitude:-77.0300'))
+    def mk(loc,w=412,tz='America/Lima'):
+        c=br.new_context(locale=loc,viewport={'width':w,'height':915},accept_downloads=True,timezone_id=tz);g=c.new_page();g.add_init_script(FAKE.replace('-12.1494,longitude:-77.0213','-12.1215,longitude:-77.0300'))
         import datetime;d=(datetime.date.today()+datetime.timedelta(2)).isoformat()
         def rt(r):
             u=r.request.url
@@ -18,8 +18,8 @@ with sync_playwright() as p:
             if u.startswith('http://localhost:9/') and 'sw.js' not in u:return r.fulfill(path='site/'+u[19:])
             r.abort()
         g.route('**/*',rt);g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:9/');g.wait_for_timeout(500);return g
-    def tour(loc,shots=None):
-        g=mk(loc);print(loc,g.inner_text('h1'),'|',g.inner_text('#wout'),'|',g.inner_text('#wmin'),'| html lang',g.evaluate('document.documentElement.lang'));scan(g,'home')
+    def tour(loc,shots=None,tz='America/Lima'):
+        g=mk(loc,tz=tz);print(loc,g.inner_text('h1'),'|',g.inner_text('#wout'),'|',g.inner_text('#wmin'),'| html lang',g.evaluate('document.documentElement.lang'));scan(g,'home')
         if shots:g.screenshot(path=f'sim/{shots}1.png')
         g.click('#sets summary');scan(g,'settings');g.click('#sets summary')
         g.click('[data-make]');g.wait_for_selector('[data-other]');g.wait_for_timeout(300);scan(g,'made');print('  ',g.inner_text('.hero').replace('\n',' '),'|',g.inner_text('.facts').replace('\n',' '),'|',g.inner_text('#view > p').replace('\n',' '))
@@ -36,6 +36,7 @@ with sync_playwright() as p:
         g.click('[data-back]');g.click('[role=tab][data-tab=group]');scan(g,'group');g.click('[role=tab][data-tab=make]')
         print('   overflow',g.evaluate('document.querySelector("#side").scrollWidth-document.querySelector("#side").clientWidth'));return g
     g=tour('es-PE','7');g.click('#swap');g.wait_for_timeout(100);print('switched:',g.inner_text('h1'));scan(g,'swap');g.reload();g.wait_for_timeout(400);print('kept:',g.inner_text('h1'))
-    tour('en-US','8')
+    tour('en-US','8','America/New_York')
+    g=mk('en-US');print('US English phone in Lima:',g.inner_text('#wout'));g.click('#uswap');print('tap miles:',g.inner_text('#wout'),g.inner_text('#uswap'));g.reload();g.wait_for_timeout(400);print('kept:',g.inner_text('#wout'));g.click('#uswap');print('back:',g.inner_text('#wout'))
     # every sight has Spanish text
     print('missing Spanish:',g.evaluate("0") or 'none');print('MARKERS LEFT:',bad);br.close()

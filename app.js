@@ -19,7 +19,7 @@ const all=()=>[...T,...st.mine.map(c=>c.t??=custom(c))];
 const get=id=>id=='made'?st.made:all().find(t=>t.id==id);
 const saveMine=()=>store.set('mine',st.mine.map(({id,name,path,ev,nm,bd})=>({id,name,path,ev,nm,bd})));
 
-const st={view:'list',tab:'make',id:null,open:-1,max:'any',saved:store.get('saved',[]),done:store.get('done',[]),runs:store.get('runs',[]),mine:store.get('mine',[]),pace:store.get('pace',360),voice:store.get('voice','all'),wait:store.get('wait',true),here:null,note:'',run:null,sum:null,naming:false,plan:null,made:null,loops:[],want:store.get('want',UNIT=='mi'?5:8),gmsg:false,from:'',pmsg:'',busy:false};
+const st={view:'list',tab:'make',id:null,open:-1,max:'any',saved:store.get('saved',[]),done:store.get('done',[]),runs:store.get('runs',[]),mine:store.get('mine',[]),pace:store.get('pace',360),voice:store.get('voice','all'),wait:store.get('wait',true),here:null,note:'',run:null,sum:null,naming:false,plan:null,made:null,loops:[],want:(w=>store.get('unit',null)||UNIT=='km'?w:Math.max(2,Math.min(9,Math.round(w/1.609*2)/2)))(store.get('want',8)),gmsg:false,from:'',pmsg:'',busy:false};
 const mins=m=>Math.round(m/1000*st.pace/60);
 
 // ---------- VOICE ----------
@@ -97,7 +97,7 @@ ${st.gmsg?'<p class="msg" role="status">«Route saved as a GPX file. Open it fro
 const estim=()=>`«About ${mins(st.want*U().m)} min at|Unos ${mins(st.want*U().m)} min a» ${usual()}`;
 const starts=()=>Object.keys(S).filter(k=>S[k][1]<-12.09);
 function planner(){const f=st.from||(hosted?'here':'kennedy');return `<p style="margin:14px 0 16px">«How far do you want to run? You get a loop past views, parks and sights that ends where you started.|¿Cuánto quieres correr? Te creamos una ruta con miradores, parques y lugares, que termina donde empezaste.»</p>
-<div class="dist"><button class="alt" id="w-less" data-want="-0.5" aria-label="«Shorter|Menos»">−</button><output class="big" id="wout" for="want">${st.want} ${UNIT}</output><button class="alt" id="w-more" data-want="0.5" aria-label="«Longer|Más»">+</button></div><input type="range" id="want" aria-label="«Distance|Distancia»" min="${U().min}" max="${U().max}" step="0.5" value="${st.want}"><p class="cap" id="wmin" style="text-align:center">${estim()}</p>
+<div class="dist"><button class="alt" id="w-less" data-want="-0.5" aria-label="«Shorter|Menos»">−</button><output class="big" id="wout" for="want">${st.want} ${UNIT}</output><button class="alt" id="w-more" data-want="0.5" aria-label="«Longer|Más»">+</button></div><input type="range" id="want" aria-label="«Distance|Distancia»" min="${U().min}" max="${U().max}" step="0.5" value="${st.want}"><p class="cap" id="wmin" style="text-align:center">${estim()}</p><div style="text-align:center;margin:-8px 0 8px"><button class="back" id="uswap" data-unit="${UNIT=='mi'?'km':'mi'}">${UNIT=='mi'?'«Use kilometres|Usar kilómetros»':'«Use miles|Usar millas»'}</button></div>
 <label for="from" style="font-weight:600">«Start and finish|Salida y llegada»</label><select id="from"><option value="here" ${f=='here'?'selected':''}>«Where I am now|Donde estoy ahora»</option>${starts().map(k=>`<option value="${k}" ${f==k?'selected':''}>${S[k][0]}</option>`).join('')}</select>
 <button class="go" style="width:100%" data-make ${st.busy?'disabled':''}>${st.busy?'«Making your loop|Creando tu ruta»':'«Make my loop|Crear mi ruta»'}</button><p role="status" class="perr" style="margin-top:10px">${st.pmsg}</p>
 <div class="row" style="margin:12px 0 16px"><button class="alt" style="flex:1" data-tab="trails">«Ready-made trails|Rutas ya hechas»</button><button class="alt" style="flex:1" data-free>«Run without a route|Correr sin ruta»</button></div>
@@ -245,7 +245,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 // ---------- LANGUAGE, UNITS AND WATCH ----------
 function still(){$('#center').textContent=lx('«Follow me|Seguirme»');$('#unlock').textContent=lx('«Hold to unlock|Mantén para desbloquear»')}
 function setLang(l){voice.stop();LANG=l;store.set('lang',l);applyLang();for(const c of st.mine)delete c.t;st.loops=[];st.made=null;st.pmsg=st.note='';base();still();render()}
-function setUnit(u){const a=U().m;UNIT=u;store.set('unit',u);st.want=Math.max(U().min,Math.min(U().max,Math.round(st.want*a/U().m*2)/2));store.set('want',st.want);render()}
+function setUnit(u){const a=U().m;UNIT=u;store.set('unit',u);st.want=Math.max(U().min,Math.min(U().max,Math.round(st.want*a/U().m*2)/2));store.set('want',st.want);const t=$('#side').scrollTop,f=document.activeElement?.id;render();$('#side').scrollTop=t;if(f)$('#'+f)?.focus({preventScroll:true})}
 function saveGpx(t){const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="WorldRunners" xmlns="http://www.topografix.com/GPX/1/1">\n${t.stops.map(k=>`<wpt lat="${S[k][1]}" lon="${S[k][2]}"><name>${esc(S[k][0])}</name></wpt>`).join('\n')}\n<trk><name>${esc(t.name)}</name><type>running</type><trkseg>\n${t.path.map(p=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"/>`).join('\n')}\n</trkseg></trk>\n</gpx>\n`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'}));a.download=`worldrunners-${km(t.m)}${UNIT}.gpx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e4)}
 still();
