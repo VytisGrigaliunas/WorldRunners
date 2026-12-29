@@ -17,7 +17,7 @@ random.seed(4)
 with sync_playwright() as p:
     br=p.chromium.launch()
     def mk(w=412,dark=False):
-        c=br.new_context(viewport={'width':w,'height':915},color_scheme='dark' if dark else 'light');g=c.new_page();g.add_init_script(FAKE.replace('-12.1494,longitude:-77.0213','-12.1215,longitude:-77.0300'))
+        c=br.new_context(locale='en-GB',viewport={'width':w,'height':915},color_scheme='dark' if dark else 'light');g=c.new_page();g.add_init_script(FAKE.replace('-12.1494,longitude:-77.0213','-12.1215,longitude:-77.0300'))
         def rt(r):
             u=r.request.url
             if '/rpc/' in u:return r.fulfill(status=200,body='[]',content_type='application/json')

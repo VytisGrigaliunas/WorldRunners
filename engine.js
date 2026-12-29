@@ -36,7 +36,7 @@ const nameAt=(t,m)=>{let n='';for(const x of t.nm||[])if(x[0]<=m)n=x[1];return n
 // Builds the list of instructions: turns, crossings and stairs, in order.
 function cues(t){const raw=[],end=t.cum.at(-1);for(let i=1;i<t.path.length-1;i++){const m=t.cum[i];if(m<25||m>end-25||t.bd?.some(x=>Math.abs(x-m)<1.5))continue;const p=pointAt(t,m);let d=bearing(p,pointAt(t,m+22))-bearing(pointAt(t,m-22),p);d=((d+540)%360)-180;const n=nameAt(t,m+15);if(Math.abs(d)>(n?48:62))raw.push({m,d,n})}
  const turns=[];for(const r of raw){const l=turns.at(-1);if(l&&r.m-l.m<32){if(Math.abs(r.d)>Math.abs(l.d))turns[turns.length-1]=r}else turns.push(r)}
- const out=turns.map(r=>{const back=Math.abs(r.d)>150,side=r.d<0?'left':'right';return{m:r.m,k:back?'back':side,text:back?'Turn around':`Turn ${side}`+(r.n&&r.n!=nameAt(t,r.m-20)?' onto '+r.n:'')}});
- for(const e of t.ev||[])out.push({m:e[0],k:e[1]=='L'?'light':'cross',text:(e[1]=='L'?'Traffic lights':e[1]=='X'?'Crossing':'Watch for cars, crossing')+(e[3]?(e[1]=='U'?' ':' at ')+e[3]:' ahead')});
- for(const n of t.nm||[])if(n[1]=='#steps'&&n[0]>20)out.push({m:n[0],k:'steps',text:'Steps ahead'});
+ const out=turns.map(r=>{const back=Math.abs(r.d)>150,side=r.d<0?'left':'right';return{m:r.m,k:back?'back':side,text:lx(back?'«Turn around|Da la vuelta»':(side=='left'?'«Turn left|Gira a la izquierda»':'«Turn right|Gira a la derecha»')+(r.n&&r.n!=nameAt(t,r.m-20)?'« onto | por »'+r.n:''))}});
+ for(const e of t.ev||[])out.push({m:e[0],k:e[1]=='L'?'light':'cross',text:lx(e[1]=='L'?(e[3]?`«Traffic lights at|Semáforo en» ${e[3]}`:'«Traffic lights ahead|Semáforo»'):e[1]=='X'?(e[3]?`«Crossing at|Cruce en» ${e[3]}`:'«Crossing ahead|Cruce»'):e[3]?`«Watch for cars, crossing|Cuidado con el tráfico al cruzar» ${e[3]}`:'«Watch for cars, crossing ahead|Cuidado con el tráfico al cruzar»')});
+ for(const n of t.nm||[])if(n[1]=='#steps'&&n[0]>20)out.push({m:n[0],k:'steps',text:lx('«Steps ahead|Escaleras»')});
  return out.sort((a,b)=>a.m-b.m)}

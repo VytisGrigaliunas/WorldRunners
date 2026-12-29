@@ -13,7 +13,7 @@ window.DB={"example-1":{runs:["cliff|"+Date.parse(new Date(Date.now()+2*864e5).t
 with sync_playwright() as p:
     br=p.chromium.launch()
     def mk(tz='America/Lima',cfg=True,q='',host='http://localhost:9/',f='site/',w=412,init=None,dark=False):
-        c=br.new_context(viewport={'width':w,'height':915},timezone_id=tz,color_scheme='dark' if dark else 'light');g=c.new_page()
+        c=br.new_context(locale='en-GB',viewport={'width':w,'height':915},timezone_id=tz,color_scheme='dark' if dark else 'light');g=c.new_page()
         if init:g.add_init_script(init)
         def rt(r):
             u=r.request.url

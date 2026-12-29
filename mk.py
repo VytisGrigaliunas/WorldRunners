@@ -25,7 +25,7 @@ input[type=text]{font:inherit;width:100%;min-height:48px;padding:0 12px;border:1
 .light{background:none;border:0}.light i{display:block;width:12px;height:12px;border-radius:50%;background:#e23b2e;border:2px solid #fff;box-shadow:0 0 0 1px #0f2a30}
 .tog{margin:22px 0;padding-top:16px;border-top:1px solid var(--line)}.tog h2{font-size:24px;margin-bottom:6px}.grun{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:10px}.grun.mine{border-left:5px solid var(--go);padding-left:12px}.gtop{display:flex;justify-content:space-between;align-items:center;gap:12px}.gtop .big{font-size:24px}.gtop p{color:var(--soft);font-size:15px}.gname{display:block;border:0;background:none;padding:0;min-height:44px;text-align:left;font-weight:600;color:var(--go)}.gnext:empty{display:none}.bib .gnext{color:var(--go);font-weight:600}.lnk{display:inline-flex;align-items:center;text-decoration:none}
 .plan{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:6px;display:grid;gap:12px}.plan h3{font-size:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{font-weight:600;font-size:15px}.two input{font:inherit;font-weight:400;width:100%;min-height:48px;padding:0 10px;margin-top:4px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}.perr{color:var(--go);font-weight:600}.perr:empty{display:none}button:disabled{opacity:.6}
-.facts.four{grid-template-columns:repeat(4,auto)}.dotm{border-radius:50%;background:var(--sun);border:2px solid var(--onsun)}.slide{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:2px 18px;scrollbar-width:none}.slide::-webkit-scrollbar{display:none}.slide .chip{flex:none}.home{border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-content:center;border:2px solid var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top .chip{flex:none;margin-top:2px}.facts.four{grid-template-columns:repeat(4,auto)}.dotm{border-radius:50%;background:var(--sun);border:2px solid var(--onsun)}.slide{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:2px 18px;scrollbar-width:none}.slide::-webkit-scrollbar{display:none}.slide .chip{flex:none}.home{border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-content:center;border:2px solid var(--bg)}
 .dist{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;margin:6px 0}.dist .big{font-size:52px}.dist .alt{font-size:24px}input[type=range]{width:100%;height:44px;accent-color:var(--go);margin:0}select{font:inherit;width:100%;min-height:50px;padding:0 10px;margin:6px 0 16px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
 .arrow svg{display:block;overflow:visible}.leaflet-basemap-pane{pointer-events:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
@@ -43,7 +43,7 @@ const DATA=/*DATA*/;
 const GRAPH=/*GRAPH*/;
 
 // ---------- SIGHTS: name, latitude, longitude, text. This text is also read aloud. ----------
-'''+sights+open('stories.js').read()+open('engine.js').read()+open('planner.js').read()+open('social.js').read()+open('app.js').read()+'}\n</script></body></html>\n'
+'''+sights+open('stories.js').read()+open('i18n.js').read()+open('engine.js').read()+open('planner.js').read()+open('social.js').read()+open('app.js').read()+'}\n</script></body></html>\n'
 out=(head+body).replace('/*DATA*/',open('data.json').read()).replace('/*GRAPH*/',open('graph.json').read())
 open('index.html','w').write(out.replace('<!--PWA-->',''))
 import os,shutil
@@ -56,7 +56,7 @@ open('site/index.html','w').write(h)
 for f in('leaflet.js','leaflet.css'):shutil.copy('t/package/dist/'+f,'site/'+f)
 open('site/manifest.webmanifest','w').write('{"name":"WorldRunners","short_name":"WorldRunners","start_url":"./","display":"standalone","orientation":"portrait","background_color":"#0f2a30","theme_color":"#0f2a30","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}')
 open('site/sw.js','w').write('''// Keeps the app working without internet. Map pictures you have already seen are kept too.
-const C='trote-7',T='trote-tiles',F=['./','index.html','config.js','leaflet.js','leaflet.css','manifest.webmanifest','icon-192.png'];
+const C='trote-8',T='trote-tiles',F=['./','index.html','config.js','leaflet.js','leaflet.css','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!=T).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=e.request.url;if(e.request.method!='GET'||!u.startsWith('http'))return;

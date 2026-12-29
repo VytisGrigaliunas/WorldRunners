@@ -44,7 +44,7 @@ function sightsOn(t){const o=[];for(const[k,s]of Object.entries(S)){let b=[1e9,0
 // Makes up to four different loops of about `want` metres that start and end at p. Best first.
 // A good loop passes sights but keeps flowing: few turns, few lights, few streets to cross, no going over the same ground.
 function rate(t,want){const k=t.m/1000,c=cues(t);t.turns=c.filter(x=>x.k=='left'||x.k=='right'||x.k=='back').length;const L=t.ev.filter(e=>e[1]=='L').length,U=t.ev.length-L,n=t.stops.length,full=Math.max(2,k*.6);
- return Math.min(n,full)/full*5+Math.max(0,n-full)*.15-t.turns/k*1.5-L/k*1.6-U/k*1.1-t.rep*14-t.off/600}
+ return Math.min(n,full)/full*5+Math.max(0,n-full)*.15-t.turns/k*1.7-L/k*2.6-U/k*1.1-t.rep*14-t.off/600}
 function makeLoops(p,want,seed=1){const s=snap(p);if(s<0)return[];let z=seed*7919+13;const rnd=()=>(z=(z*16807)%2147483647)/2147483647;
  const home=ways(s),pts=[{v:s}],reach=want*.5;for(const[k,x]of Object.entries(S)){const v=snap([x[1],x[2]],60);if(v>=0&&v!=s&&home.d(v)<reach)pts.push({v,k})}
  const ns=pts.length,ring=[];NET.V.forEach((_,i)=>{const d=home.d(i);if(d>want*.12&&d<want*.45&&home.c(i)<d*1.35)ring.push(i)});for(let i=0;i<22&&ring.length;i++)pts.push({v:ring[Math.floor(rnd()*ring.length)]});
@@ -52,7 +52,7 @@ function makeLoops(p,want,seed=1){const s=snap(p);if(s<0)return[];let z=seed*791
  // try many short lists of places to pass, and keep those whose streets flow best for the distance
  for(let n=0;n<2600;n++){const q=2+Math.floor(rnd()*3),tour=[0];for(let g=0;tour.length<=q&&g<20;g++){const c=1+Math.floor(rnd()*(pts.length-1));if(tour.includes(c))continue;let b=[1e9,0];for(let i=0;i<tour.length;i++){const a=tour[i],e=tour[(i+1)%tour.length],x=M(a,c)+M(c,e)-M(a,e);if(x<b[0])b=[x,i]}tour.splice(b[1]+1,0,c)}
   let len=0,hard=0;for(let i=0;i<tour.length;i++){const a=tour[i],b=tour[(i+1)%tour.length];len+=M(a,b);hard+=H(a,b)}if(len<want*.8||len>want*1.06)continue;
-  const key=tour.slice().sort().join(),sc=-hard/len*6-Math.abs(len-want*.96)/500+tour.filter(i=>i&&i<ns).length*.35;if(!(best.get(key)?.sc>=sc))best.set(key,{sc,tour})}
+  const key=tour.slice().sort().join(),sc=-hard/len*6-Math.abs(len-want*.96)/500+tour.filter(i=>i&&i<ns).length*.2;if(!(best.get(key)?.sc>=sc))best.set(key,{sc,tour})}
  const out=[];for(const{tour}of[...best.values()].sort((a,b)=>b.sc-a.sc).slice(0,40)){const used=new Set(),es=[];let ok=true,came=-1;
   for(let i=0;i<tour.length&&ok;i++){const a=pts[tour[i]].v,b=pts[tour[(i+1)%tour.length]].v,w=ways(a,b,used,came),e=trace(w,b);if(!e?.length){ok=false;break}came=w.B[b];for(const x of e){used.add(x.i);es.push(x)}}
   if(!ok)continue;

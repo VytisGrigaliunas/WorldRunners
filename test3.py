@@ -26,7 +26,7 @@ def feed(g,pts,s0=0,n=3):
 with sync_playwright() as p:
     br=p.chromium.launch()
     def mk(w=412,h=915,fake=True,host='http://localhost:9/',f='site/',**k):
-        c=br.new_context(viewport={'width':w,'height':h},**k);g=c.new_page()
+        c=br.new_context(locale='en-GB',viewport={'width':w,'height':h},**k);g=c.new_page()
         if fake:g.add_init_script(FAKE)
         def rt(r):
             u=r.request.url
