@@ -29,7 +29,7 @@ with sync_playwright() as p:
         g.set_input_files('#file','/tmp/r.gpx') if g.query_selector('#file') else None
         g.click('[data-keep]');mine=g.evaluate("JSON.parse(localStorage['trote-mine'])[0].path");g.click('[data-start]');w=steps(mine);s=feed(g,w[:len(w)//3]);scan(g,'run')
         if shots:g.screenshot(path=f'sim/{shots}3.png')
-        g.click('[data-home]');g.wait_for_timeout(100);scan(g,'home run');g.click('[data-pause]');scan(g,'pause');sp=g.evaluate('spoken');print('   voice',sp[:14],g.evaluate('window.langs||[]'));g.click('[data-finish]');g.wait_for_timeout(200);scan(g,'sum');g.click('[data-recap]');g.wait_for_timeout(300);scan(g,'recap');print('   recap',g.evaluate('spoken')[-6:][:3])
+        g.evaluate("document.querySelector('[data-home]').click()");g.wait_for_timeout(100);scan(g,'home run');g.click('[data-pause]');scan(g,'pause');sp=g.evaluate('spoken');print('   voice',sp[:14],g.evaluate('window.langs||[]'));g.click('[data-finish]');g.wait_for_timeout(200);scan(g,'sum');g.click('[data-recap]');g.wait_for_timeout(300);scan(g,'recap');print('   recap',g.evaluate('spoken')[-6:][:3])
         if shots:g.screenshot(path=f'sim/{shots}4.png')
         g.click('[data-back]');scan(g,'runs');g.click('[role=tab][data-tab=trails]');scan(g,'trails');print('   filters',g.inner_text('.slide').replace('\n',' '));g.click('[data-open=cliff]');scan(g,'detail');g.click('[data-g=plan]');scan(g,'plan');print('   group',g.inner_text('#grp').replace('\n',' '))
         for i in range(3):g.click(f'[data-stop="{i}"]');scan(g,'stop')

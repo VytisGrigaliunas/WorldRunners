@@ -3,3 +3,6 @@
 !site/*.png
 __pycache__
 node_modules
+*.gpx
+*.fit
+*.tcx

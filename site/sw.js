@@ -1,5 +1,5 @@
 // Keeps the app working without internet. Map pictures you have already seen are kept too.
-const C='trote-9',T='trote-tiles',F=['./','index.html','config.js','leaflet.js','leaflet.css','manifest.webmanifest','icon-192.png'];
+const C='trote-10',T='trote-tiles',F=['./','index.html','config.js','leaflet.js','leaflet.css','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!=T).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=e.request.url;if(e.request.method!='GET'||!u.startsWith('http'))return;

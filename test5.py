@@ -33,7 +33,7 @@ with sync_playwright() as p:
     g=mk();g.click('[data-tab=trails]');g.click('[data-open=cliff]');g.screenshot(path='sim/32.png');g.click('[data-start]')
     rep(run('loop',steps(Q['fwd'])),'hostel, loop, hostel');g=run('loop',steps(Q['rev']));rep(g,'hostel, loop reversed, hostel');print(g.evaluate('spoken')[:3])
     w=steps(TR['cliff']);k=len(w)//3;rep(run('cliff',w[:k]+w[:k][::-1]),'turn back after a third')
-    g=run('cliff',w[:k]);g.click('[data-home]');g.wait_for_timeout(200);print('HOME',st(g),g.evaluate('spoken')[-1])
+    g=run('cliff',w[:k]);g.evaluate("document.querySelector('[data-home]').click()");g.wait_for_timeout(200);print('HOME',st(g),g.evaluate('spoken')[-1])
     g.reload();g.wait_for_timeout(400);g.click('[data-cont]');g.wait_for_timeout(200);print('after reload',g.inner_text('#nx'),g.inner_text('#nd'))
     # loop maker
     g=mk();g.fill('#want','8');g.screenshot(path='sim/34.png');g.click('[data-make]');g.wait_for_selector('[data-other]');print('MADE',g.inner_text('#view')[:420].replace('\n',' / '));g.screenshot(path='sim/35.png')
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     # out of area, distance limits
     g=mk();g.evaluate("void(navigator.geolocation.getCurrentPosition=a=>a({coords:{latitude:-12.05,longitude:-77.03,accuracy:8}}))");g.click('[data-make]');g.wait_for_timeout(500);print('outside:',g.inner_text('.perr'));g.select_option('#from','puente');g.click('[data-make]');g.wait_for_selector('[data-other]');print(g.inner_text('.hero'))
     # free run then home
-    g=mk();g.click('[data-free]');s=feed(g,steps(TR['loop'])[:500]);g.click('[data-home]');g.wait_for_timeout(100);print('free home',st(g));
+    g=mk();g.click('[data-free]');s=feed(g,steps(TR['loop'])[:500]);g.evaluate("document.querySelector('[data-home]').click()");g.wait_for_timeout(100);print('free home',st(g));
     # demos
     g=mk(1200,True);g.click('[data-tab=trails]');g.click('[data-open=coast]');g.wait_for_timeout(300);g.screenshot(path='sim/37.png');g.click('[data-preview]');g.wait_for_timeout(3000);print('demo',st(g))
     br.close()

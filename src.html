@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10262b);--ink:light-dark(#0f2a30,#eef6f5);--soft:light-dark(#4a6268,#a9c0c3);--line:light-dark(#d5dfe0,#2c474d);--sea:light-dark(#9fd3da,#0b3a44);--land:light-dark(#eef0ee,#17303a);--road:light-dark(#fff,#2e4a53);--road2:light-dark(#fff,#3f606a);--park:light-dark(#c3dfb4,#1f4a3c);--go:light-dark(#c01062,#ff6aa8);--ongo:light-dark(#fff,#2a0014);--sun:#ffc72e;--onsun:#0f2a30}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#16181d,#f1f3f6);--soft:light-dark(#5a6170,#a6aebb);--line:light-dark(#dfe3ea,#2f3540);--sea:light-dark(#cfe0ee,#101c28);--land:light-dark(#f1f2f4,#1b1f26);--road:light-dark(#fff,#3a414d);--road2:light-dark(#fff,#474f5d);--edge:light-dark(#cfd4dc,#14171c);--path:light-dark(#d3d8df,#343b46);--done:light-dark(#aab1bd,#5a6373);--park:light-dark(#dbe9da,#1d2f27);--go:light-dark(#2148e0,#8ba4ff);--ongo:light-dark(#fff,#0b1440);--later:light-dark(#b3c1f6,#39498a);--sun:light-dark(#ff7a3d,#ff8f57);--onsun:#2a0f00;--tint:light-dark(#e6ebfd,#232c4d);--ontint:light-dark(#17329f,#c9d4ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -47,7 +47,7 @@ header h1{font-size:36px}header p{color:var(--soft);margin-top:4px}
 .facts b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}.facts span{font-size:14px;color:var(--soft)}
 .go{min-height:50px;border:0;border-radius:6px;background:var(--go);color:var(--ongo);font-weight:600;padding:0 22px;flex:1}
 .alt{min-height:50px;border:1px solid var(--line);border-radius:6px;background:none;font-weight:600;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.tip{background:light-dark(#fff3cc,#3a3413);padding:12px 14px;border-radius:6px;margin:16px 0;font-size:15px}
+.tip{background:var(--tint);padding:12px 14px;border-radius:6px;margin:16px 0;font-size:15px}
 ol.stops{list-style:none;margin:8px 0 0;padding:0}
 .stops li{position:relative}
 .stops li:not(:last-child)::before{content:"";position:absolute;left:15px;top:30px;bottom:-14px;width:4px;background:var(--go)}
@@ -60,7 +60,7 @@ ol.stops{list-style:none;margin:8px 0 0;padding:0}
 .bar{height:10px;border-radius:5px;background:var(--line);margin:14px 0;overflow:hidden}.bar div{height:100%;background:var(--go);width:0}
 .pin{border-radius:50%;background:var(--sun);color:var(--onsun);border:2px solid var(--onsun);display:grid;place-content:center;font:700 16px/1 "Barlow Condensed",sans-serif}
 .pin.on{background:var(--go);color:var(--ongo)}
-.me{border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff}
+.me{border-radius:50%;background:var(--go);border:3px solid #fff;box-shadow:0 0 0 2px var(--go)}
 .leaflet-container{font:13px Barlow,sans-serif}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}
 .lab{background:none;border:0;box-shadow:none;color:var(--soft);font:600 15px "Barlow Condensed",sans-serif;text-align:center;white-space:nowrap}.lab.sea{color:light-dark(#17616c,#8fc7cf)}
 </style>

@@ -6,7 +6,9 @@ Running loops from where you are, past the sights, back to where you started. Fi
 
 ## Decisions to keep
 - First screen: choose a distance, get a loop. Ready-made trails are the extra.
-- Every route is a loop, starts anywhere, works in both directions and ends where the runner began.
+- Every route starts anywhere and ends where the runner began. It can be a loop or out and back: whichever stays on better ground. Never send people through dull streets only to close a circle.
+- Stretches that a person has run and found good (`good-routes.json`) always come first. Then parks and seafront. City streets are only the way to get there.
+- During a run the map fills the screen, turns with the runner and shows little: streets, route, next turn, lights, next sight.
 - Few turns, crossings and traffic lights matter more than passing one more sight.
 - No account. The runner's location never leaves the phone.
 - During a run show only distance, time and pace. Strava does the rest.
@@ -17,8 +19,9 @@ Running loops from where you are, past the sights, back to where you started. Fi
 
 ## How to work
 1. Edit the source files, not `site/`. Then run `python3 mk.py`. Raise the cache name (`trote-N`) in `mk.py` on every release.
-2. After changing map data: `graph.py`, then `node close.js`, then `mk.py`.
-3. Before a release run `test3.py`, `test4.py` (needs a local Postgres with `group-runs.sql`), `test5.py` and `test6.py`, and look at screenshots at 412 px wide.
+2. After changing map data: `graph.py`, copy `graph.json` to `graph-base.json`, `node close.js`, `node good.js`, then `mk.py`.
+   To add a recording: `node good.js add file.gpx "Name"`, then `mk.py`. It cuts 200 m from each end. Never commit the recording itself: this repository is public and it shows where someone stays.
+3. Before a release run `test3.py`, `test4.py` (needs a local Postgres with `group-runs.sql`), `test5.py`, `test6.py` and `test7.py`, and look at screenshots at 412 px wide.
 4. After changing `planner.js` run `node quality.js` and compare turns, lights and crossings per km with the last release. They must not get worse.
 5. `main` goes live by itself on Netlify. Save each release as a branch, `version-N`.
 6. Never commit secret keys. `config.js` holds only the public one.
@@ -26,9 +29,11 @@ Running loops from where you are, past the sights, back to where you started. Fi
 8. Say plainly what was tested only in simulation.
 
 ## Next, in order
-1. Android app that works with the phone locked (Capacitor).
-2. Share link for made loops.
-3. Map provider that allows public launch and offline use.
-4. Mark areas to avoid.
-5. Second city.
-6. Climb and green areas, sunset time, picture to share.
+1. The owner's recordings of good routes in Lima.
+2. Route page with photos, and a map of all routes nearby with how far each is.
+3. Android app that works with the phone locked (Capacitor).
+4. Share link for made routes.
+5. Map provider that allows public launch and offline use.
+6. Second city.
+
+Later ideas are in `IDEAS.md`. Add new ones there.
