@@ -47,11 +47,27 @@ base();
 // Detailed street map. It loads when the app runs on its own web address.
 if(hosted){const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});tiles.once('tileload',()=>map.removeLayer(labels));tiles.addTo(map)}
 let doneLine=null,trackLine=null,backLine=null;
+// Every trail has its own colour, the same on the map, on its distance label and in the list.
+const HUES=['#2148e0','#e04f00','#0b7a3b','#8a2fd0','#d11a4a','#007f8f','#7a5418','#c2309a'];
+const hue=t=>t.gen?css('--go'):HUES[Math.max(0,all().findIndex(x=>x.id==t.id))%HUES.length];
+// Trails that share a street are drawn side by side, like lines on a metro map, so none hides another.
+function lanes(l){const z=map.getZoom(),W=z<15?4:5,P=l.map(t=>{const n=Math.max(2,Math.round(t.m/15));return Array.from({length:n+1},(_,i)=>map.project(pointAt(t,t.m*i/n),z))});
+ const R=Math.max(5,22*map.project([-12.12,-77.03],z).distanceTo(map.project([-12.121,-77.03],z))/110),key=(x,y)=>Math.floor(x/R)+','+Math.floor(y/R),grid=new Map();
+ P.forEach((p,j)=>p.forEach(q=>{const k=key(q.x,q.y);(grid.get(k)??grid.set(k,new Set()).get(k)).add(j)}));
+ return P.map((p,j)=>{const off=p.map(q=>{const on=new Set();for(const a of[-1,0,1])for(const b of[-1,0,1])for(const i of grid.get(key(q.x+a*R,q.y+b*R))??[])on.add(i);const o=[...on].sort((a,b)=>a-b);return(o.indexOf(j)-(o.length-1)/2)*W});
+  return p.map((q,i)=>{const w=off.slice(Math.max(0,i-6),i+7),o=w.reduce((a,b)=>a+b,0)/w.length,a=p[Math.max(0,i-3)],b=p[Math.min(p.length-1,i+3)];let x=b.x-a.x,y=b.y-a.y;const d=Math.hypot(x,y)||1;if(x*.35+y<0){x=-x;y=-y}return map.unproject([q.x-y/d*o,q.y+x/d*o],z)})})}
+function overview(){const l=shown(),P=lanes(l),put=[];
+ l.forEach((x,i)=>L.polyline(P[i],{color:css('--bg'),weight:7,interactive:false}).addTo(routes));
+ l.forEach((x,i)=>{L.polyline(P[i],{color:hue(x),weight:map.getZoom()<15?3:4}).addTo(routes);L.polyline(P[i],{weight:18,opacity:0}).addTo(routes).on('click',()=>open(x.id)).bindTooltip(esc(x.name))});
+ // the label sits where this trail is furthest from the others
+ l.forEach((x,i)=>{let b=null;const px=P.map(p=>p.filter((_,k)=>k%6==0).map(q=>map.latLngToLayerPoint(q)));for(const q of px[i]){let d=90;px.forEach((o,j)=>{if(j!=i)for(const u of o)d=Math.min(d,q.distanceTo(u))});for(const u of put)d=Math.min(d,Math.max(Math.abs(q.x-u.x)-10,Math.abs(q.y-u.y)*2)*.9);if(!b||d>b[0])b=[d,q]}put.push(b[1]);
+  L.marker(map.layerPointToLatLng(b[1]),{title:x.name,alt:x.name,icon:L.divIcon({className:'tag',html:`<b style="background:${hue(x)}">${km(x.m)}</b>`,iconSize:[44,26]})}).on('click',()=>open(x.id)).addTo(pins)})}
+map.on('zoomend',()=>{if(st.view=='list'&&st.tab=='trails')draw()});
 function draw(){routes.clearLayers();pins.clearLayers();const s=st.view=='sum'?st.sum:null,t=st.view=='run'?st.run?.t:get(s?s.id:st.id);
  if(st.view!='run')track.clearLayers();
  if(s&&s.path.length>1){L.polyline(s.path,{color:css('--bg'),weight:9}).addTo(track);L.polyline(s.path,{color:css('--go'),weight:5}).addTo(track);return}
- if(!t){if(st.view=='list'&&st.tab=='make')for(const k in S)L.marker([S[k][1],S[k][2]],{keyboard:false,icon:L.divIcon({className:'dotm',iconSize:[14,14]})}).bindTooltip(S[k][0]).addTo(pins);if(st.view=='list'&&st.tab=='trails')for(const x of shown()){L.polyline(x.path,{color:css('--go'),weight:4,opacity:.85}).addTo(routes);L.polyline(x.path,{weight:26,opacity:0}).addTo(routes).on('click',()=>open(x.id)).bindTooltip(esc(x.name))}return}
- L.polyline(t.path,{color:css('--bg'),weight:10}).addTo(routes);L.polyline(t.path,{color:css('--go'),weight:6}).addTo(routes);
+ if(!t){if(st.view=='list'&&st.tab=='make')for(const k in S)L.marker([S[k][1],S[k][2]],{keyboard:false,icon:L.divIcon({className:'dotm',iconSize:[14,14]})}).bindTooltip(S[k][0]).addTo(pins);if(st.view=='list'&&st.tab=='trails')overview();return}
+ L.polyline(t.path,{color:css('--bg'),weight:10}).addTo(routes);L.polyline(t.path,{color:st.view=='detail'?hue(t):css('--go'),weight:6}).addTo(routes);
  doneLine=L.polyline([],{color:css('--soft'),weight:6}).addTo(routes);
  for(const e of t.ev)if(e[1]=='L')L.marker(pointAt(t,e[0]),{interactive:false,keyboard:false,icon:L.divIcon({className:'light',html:'<i></i>',iconSize:[12,12]})}).addTo(pins);
  t.stops.forEach((k,i)=>{const s=S[k];L.marker([s[1],s[2]],{title:s[0],alt:s[0],icon:L.divIcon({className:'pin'+(st.open==i?' on':''),html:i+1,iconSize:[30,30]})}).on('click',()=>{if(st.run)return;st.open=i;render();$('#s'+i)?.scrollIntoView({block:'nearest'})}).addTo(pins)});
@@ -66,7 +82,7 @@ const toStart=t=>st.here?locate(t,st.here,-1e9)[0]:0;
 const cut=()=>UNIT=='mi'?[4828,8047]:[5000,8000];
 const shown=()=>all().filter(t=>({any:1,saved:st.saved.includes(t.id),s:t.m<cut()[0],m:t.m>=cut()[0]&&t.m<=cut()[1],l:t.m>cut()[1],mine:t.mine})[st.max]).sort((a,b)=>st.here?toStart(a)-toStart(b):a.m-b.m);
 const chip=(k,v,l,on)=>`<button class="chip" id="${k}-${v}" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
-const bib=t=>`<span class="num"><span class="big">${km(t.m)}</span><small>${UNIT}</small></span>`;
+const bib=t=>`<span class="num"${t.gen?'':` style="--c:${hue(t)}"`}><span class="big">${km(t.m)}</span><small>${UNIT}</small></span>`;
 const lightTxt=t=>t.lights==null?'':t.lights?`${t.lights} «traffic light${t.lights>1?'s':''}|semáforo${t.lights>1?'s':''}»`:'«no traffic lights|sin semáforos»';
 const active=()=>{const a=store.get('active',null);return a&&a.k.dist>50&&Date.now()-a.k.lastT<864e5?a:null};
 const settings=()=>`<details id="sets"><summary>«Run settings|Ajustes de carrera»</summary>

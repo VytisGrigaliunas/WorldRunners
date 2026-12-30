@@ -27,7 +27,7 @@ Aquí se apunta lo que no toca todavía, para que no se olvide. Nada de esto est
 - Enlace para compartir una ruta creada.
 
 ## Comunidad
-- Rutas de run clubs, con su nombre y sus salidas abiertas a visitantes.
+- Run clubs: el club comparte recorridos y aparece en Grupo con sus días, hora, punto de encuentro, ritmo y enlace a sus redes. Sus rutas llevan su nombre.
 - Que cualquier corredor pueda proponer un recorrido, con revisión antes de usarlo.
 
 ## Lo que enseñan las reseñas de otras apps (30 de diciembre de 2026)

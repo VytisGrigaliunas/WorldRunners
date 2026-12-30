@@ -37,6 +37,8 @@ input[type=text]{font:inherit;width:100%;min-height:48px;padding:0 12px;border:1
 .arrow svg{display:block;overflow:visible}.leaflet-basemap-pane{pointer-events:none}
 .leaflet-tile-pane{filter:grayscale(1) contrast(.85) brightness(1.06)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.8) contrast(.85)}}:root[data-theme=dark] .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.8) contrast(.85)}
 .num{background:var(--tint)!important;color:var(--ontint)!important}
+.num[style]{background:var(--c)!important;color:#fff!important}.num[style] *{color:#fff!important}
+.tag{background:none;border:0}.tag b{display:block;width:44px;height:26px;line-height:22px;box-sizing:border-box;border:2px solid var(--bg);border-radius:13px;color:#fff;text-align:center;font:700 14px/22px Barlow,sans-serif;box-shadow:0 1px 4px #0005}
 </style>
 '''
 i=style.rindex('</style>');style=style[:i]+new.lstrip()+style[i+8:]
@@ -64,7 +66,7 @@ open('site/index.html','w').write(h)
 for f in('leaflet.js','leaflet.css'):shutil.copy('t/package/dist/'+f,'site/'+f)
 open('site/manifest.webmanifest','w').write('{"name":"WorldRunners","short_name":"WorldRunners","start_url":"./","display":"standalone","orientation":"portrait","background_color":"#16181d","theme_color":"#16181d","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}')
 open('site/sw.js','w').write('''// Keeps the app working without internet. Map pictures you have already seen are kept too.
-const C='trote-10',T='trote-tiles',F=['./','index.html','config.js','leaflet.js','leaflet.css','manifest.webmanifest','icon-192.png'];
+const C='trote-11',T='trote-tiles',F=['./','index.html','config.js','leaflet.js','leaflet.css','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!=T).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=e.request.url;if(e.request.method!='GET'||!u.startsWith('http'))return;

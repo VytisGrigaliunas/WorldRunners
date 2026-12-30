@@ -16,6 +16,7 @@ Running loops from where you are, past the sights, back to where you started. Fi
 - What to pass: views, parks, seafront, street art and small surprises, not only monuments and museums.
 - English and Spanish, kilometres and miles.
 - Group runs show how many are going, never who.
+- Each ready-made trail has its own colour, the same on the map, its distance label and the list. Trails that share a street are drawn side by side.
 
 ## How to work
 1. Edit the source files, not `site/`. Then run `python3 mk.py`. Raise the cache name (`trote-N`) in `mk.py` on every release.
